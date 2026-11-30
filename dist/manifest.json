@@ -1,0 +1,16 @@
+{
+  "short_name": "Advent 2026",
+  "name": "Sweets & Mystery: 24-Day Puzzle Advent",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "display": "standalone",
+  "orientation": "portrait"
+}

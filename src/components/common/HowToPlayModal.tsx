@@ -1,0 +1,161 @@
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, HelpCircle, Sparkles } from 'lucide-react';
+import { GameType } from '../../types/puzzles';
+
+interface HowToPlayModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  gameType: GameType;
+}
+
+const INSTRUCTIONS: Record<GameType, { title: string; bullets: string[] }> = {
+  wordle: {
+    title: 'How to Play Wordle',
+    bullets: [
+      'Guess the hidden word in 6 attempts.',
+      'Each guess must be a valid word.',
+      '🟢 Green tile: The letter is in the correct spot.',
+      '🟡 Yellow tile: The letter is in the word but wrong spot.',
+      '⚪ Gray tile: The letter is not in the word at all.',
+    ],
+  },
+  connections: {
+    title: 'How to Play Connections',
+    bullets: [
+      'Find 4 groups of 4 related items.',
+      'Select 4 items and tap "Submit Guess".',
+      'Look out for words that seem to fit multiple categories!',
+      'Categories range from Yellow (Easiest) to Purple (Tricky & clever).',
+      'You have 4 mistakes before hints or reveals.',
+    ],
+  },
+  'bracket-city': {
+    title: 'How to Play Bracket City',
+    bullets: [
+      'Solve nested clues in brackets like Russian nesting dolls!',
+      'Tap on the innermost bracket clue to enter your answer.',
+      'Once correct, that bracket collapses and completes the outer clue!',
+      'Keep resolving until the entire final mystery sentence is revealed.',
+    ],
+  },
+  noillirk: {
+    title: 'How to Play Noillirk',
+    bullets: [
+      'Reverse Krillion! Guess the MOST POPULAR survey answers.',
+      'Top answers give you the highest altitude meters.',
+      'Try to float as high into the sky as possible before time runs out!',
+      'Quick typing and broad thinking will get you to the clouds.',
+    ],
+  },
+  'spelling-bee': {
+    title: 'How to Play Spelling Bee',
+    bullets: [
+      'Make words using the 7 letters in the honeycomb.',
+      'Every word MUST contain the center letter!',
+      'Words must be at least 4 letters long. Letters can be used more than once.',
+      'Find the Pangram (a word using all 7 letters) for massive bonus points!',
+    ],
+  },
+  strands: {
+    title: 'How to Play Strands',
+    bullets: [
+      'Find hidden theme words by dragging across adjacent letters.',
+      'Letters can connect horizontally, vertically, or diagonally.',
+      'Find the Spangram that touches two opposite sides of the board!',
+      'Every single letter on the grid will be used exactly once.',
+    ],
+  },
+  contexto: {
+    title: 'How to Play Contexto',
+    bullets: [
+      'Guess the secret word! You have unlimited guesses.',
+      'An AI semantic algorithm ranks the meaning similarity of your guess.',
+      'Number 1 is the secret word. Lower rank = closer meaning!',
+      'Green bar = very close (<300), Yellow = getting warmer, Red = cold.',
+    ],
+  },
+  'minute-cryptic': {
+    title: 'How to Play Minute Cryptic',
+    bullets: [
+      'Crack a single clever British-style cryptic crossword clue!',
+      'Every clue consists of a Definition and Wordplay (anagrams, hidden words, sounds-like).',
+      'The number in parentheses like (5) tells you the letter count.',
+      'Use the progressive hint buttons if you get stuck on the indicator or fodder.',
+    ],
+  },
+  krillion: {
+    title: 'How to Play Krillion',
+    bullets: [
+      'Dive into the deep ocean by guessing valid items in the category.',
+      'Common answers keep you near the surface.',
+      'Rarer, deeper answers plunge your submarine down toward the Mariana Trench (11,000m)!',
+      'Reach the target depth in your allotted guesses.',
+    ],
+  },
+  rabbithole: {
+    title: 'How to Play Rabbithole',
+    bullets: [
+      'Climb down a chain of 5 to 7 connected trivia clues!',
+      'Each answer forms a bridge fact directly leading to the next mystery.',
+      'Follow the breadcrumbs to reach the final discovery.',
+    ],
+  },
+};
+
+export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
+  isOpen,
+  onClose,
+  gameType,
+}) => {
+  if (!isOpen) return null;
+  const info = INSTRUCTIONS[gameType] || {
+    title: 'How to Play',
+    bullets: ['Solve the puzzle to unlock today’s sweet advent badge!'],
+  };
+
+  return (
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0.9, opacity: 0 }}
+          className="bg-cream-50 rounded-3xl max-w-sm w-full p-6 shadow-door border-2 border-cocoa-light relative"
+        >
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 text-cocoa-light/60 hover:text-cocoa-dark rounded-full"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div className="flex items-center gap-2 text-honey-amber mb-2">
+            <HelpCircle className="w-5 h-5" />
+            <span className="font-display font-bold text-xs uppercase tracking-wider">Instructions</span>
+          </div>
+
+          <h2 className="text-xl font-display font-bold text-cocoa-dark mb-4">
+            {info.title}
+          </h2>
+
+          <ul className="space-y-2.5 mb-6 text-sm text-cocoa-dark/90 leading-relaxed">
+            {info.bullets.map((bullet, idx) => (
+              <li key={idx} className="flex items-start gap-2">
+                <Sparkles className="w-4 h-4 text-frosting-rose shrink-0 mt-0.5" />
+                <span>{bullet}</span>
+              </li>
+            ))}
+          </ul>
+
+          <button
+            onClick={onClose}
+            className="w-full py-3 bg-matcha-base hover:bg-matcha-dark text-white rounded-xl font-display font-bold text-sm shadow-md transition-all active:scale-[0.98]"
+          >
+            Got it, let's play!
+          </button>
+        </motion.div>
+      </div>
+    </AnimatePresence>
+  );
+};

@@ -1,0 +1,29 @@
+import { day1Puzzle } from './day1';
+import { day2Puzzle } from './day2';
+import { day3Puzzle } from './day3';
+import { day4Puzzle } from './day4';
+import { day5Puzzle } from './day5';
+
+export function getPuzzleForDay(day: number): any {
+  switch (day) {
+    case 1:
+      return day1Puzzle;
+    case 2:
+      return day2Puzzle;
+    case 3:
+      return day3Puzzle;
+    case 4:
+      return day4Puzzle;
+    case 5:
+      return day5Puzzle;
+    default:
+      // For days 6-24 prior to full rollout, return sample wordle or prompt
+      return {
+        id: `day-${day.toString().padStart(2, '0')}`,
+        targetWord: 'SWEET',
+        maxGuesses: 6,
+        themeLabel: `Day ${day} Teaser`,
+        hint: `Previewing Day ${day} puzzle! Full puzzle arriving December ${day}.`,
+      };
+  }
+}

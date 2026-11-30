@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #FAF7F2;
+    color: #451A03;
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Fredoka', ui-rounded, system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Custom interactive touch buttons */
+button, [role="button"], input {
+  touch-action: manipulation;
+}
+
+/* 3D perspective for tactile door flipping */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Smooth tile flip for Wordle */
+@keyframes tileFlipIn {
+  0% {
+    transform: rotateX(0deg);
+  }
+  50% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+.animate-tile-flip {
+  animation: tileFlipIn 0.5s ease-in-out forwards;
+}
+
+/* Subtle gentle bounce for ready doors */
+@keyframes gentleBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-gentle-bounce {
+  animation: gentleBounce 2.5s ease-in-out infinite;
+}
+
+/* Snow falling keyframes */
+@keyframes snowFall {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateY(50vh) translateX(15px);
+  }
+  100% {
+    transform: translateY(105vh) translateX(-15px);
+    opacity: 0.2;
+  }
+}
+
+.animate-snow-fall {
+  animation: snowFall linear infinite;
+}
+
+/* Pop animation when typing in Wordle */
+@keyframes popIn {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 0.15s ease-in-out forwards;
+}
+
+/* Real Wordle winning wave bounce animation */
+@keyframes winBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-20px);
+  }
+  40% {
+    transform: translateY(3px);
+  }
+  60% {
+    transform: translateY(-6px);
+  }
+  80% {
+    transform: translateY(0);
+  }
+}
+
+.animate-win-bounce {
+  animation: winBounce 0.6s ease-in-out forwards;
+}
+
+/* Shake animation for invalid word or too short */
+@keyframes shakeRow {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-7px);
+  }
+  40%, 80% {
+    transform: translateX(7px);
+  }
+}
+
+.animate-shake {
+  animation: shakeRow 0.35s ease-in-out;
+}
