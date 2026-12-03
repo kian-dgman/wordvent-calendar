@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Volume2, VolumeX, Sparkles, RefreshCw, Beaker } from 'lucide-react';
+import { Award, Volume2, VolumeX, Sparkles, RefreshCw } from 'lucide-react';
 import { CalendarDayConfig, StoredCalendarState } from '../../types/puzzles';
 import { DoorCard } from './DoorCard';
 import { UnlockCountdown } from './UnlockCountdown';
@@ -29,7 +29,6 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   onToggleSound,
   onReset,
   testMode,
-  onToggleTestMode,
   isPreview,
   simulatedDay,
   showToast,

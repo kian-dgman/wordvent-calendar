@@ -28,7 +28,7 @@ export const day3Puzzle: BracketCityPuzzle = {
   clueAnswers: {
     // Innermost (level 1)
     'Prairie state': ['Illinois', 'IL'],
-    'Great Lake bordering Chicago': ['Michigan', 'Lake Michigan'],
+    'Great Lake bordering Chicago': ['Lake Michigan', 'Michigan'],
     'deep pastry dish': ['deep dish pizza', 'deep dish', 'pizza'],
     'ivy-covered Chicago ballpark': ['Wrigley Field', 'Wrigley'],
 

@@ -16,6 +16,7 @@ interface BracketCityGameProps {
     isSolved: boolean;
     score: number;
     wrongGuesses: number;
+    usedReveal?: boolean;
   };
   onSaveState?: (state: any) => void;
   showToast: (msg: string) => void;
@@ -50,14 +51,6 @@ function getRank(score: number, wrongGuesses: number, usedReveal: boolean): stri
  */
 function parseText(text: string): ParsedSegment[] {
   const segments: ParsedSegment[] = [];
-
-  // We'll walk character by character tracking depth
-  let i = 0;
-  let textStart = i;
-
-  // Track bracket open positions with their depths
-  // depth array: stack of start indices for each open bracket
-  const stack: number[] = []; // indices where '[' was found
 
   // First pass: find all bracket spans with depth info
   type Bracket = { start: number; end: number; depth: number; inner: string; isInnermost: boolean };
@@ -148,7 +141,7 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
   const [wrongGuesses, setWrongGuesses] = useState<number>(savedState?.wrongGuesses ?? 0);
   const [resolvedCount, setResolvedCount] = useState<number>(savedState?.resolvedCount ?? 0);
   const [isSolved, setIsSolved] = useState<boolean>(savedState?.isSolved ?? false);
-  const [usedReveal, setUsedReveal] = useState<boolean>(false);
+  const [usedReveal, setUsedReveal] = useState<boolean>(savedState?.usedReveal ?? false);
 
   const [selectedPrompt, setSelectedPrompt] = useState<string | null>(null);
   const [inputValue, setInputValue] = useState<string>('');
@@ -169,8 +162,8 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
 
   // Persist state to parent
   useEffect(() => {
-    onSaveState?.({ currentText, resolvedCount, isSolved, score, wrongGuesses });
-  }, [currentText, resolvedCount, isSolved, score, wrongGuesses, onSaveState]);
+    onSaveState?.({ currentText, resolvedCount, isSolved, score, wrongGuesses, usedReveal });
+  }, [currentText, resolvedCount, isSolved, score, wrongGuesses, usedReveal, onSaveState]);
 
   // Detect completion
   useEffect(() => {
@@ -245,7 +238,7 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
   };
 
   const handlePeek = () => {
-    if (!selectedPrompt) return;
+    if (!selectedPrompt || peekChar) return;
     const acceptedList = getAcceptedList(selectedPrompt);
     if (!acceptedList.length) return;
     const canonical = acceptedList[0];

@@ -1,14 +1,15 @@
 {
-  "short_name": "Wordvent 2026",
-  "name": "24-Day Wordvent",
+  "short_name": "Wordvent Calendar",
+  "name": "Wordvent Calendar",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./favicon.svg",
       "type": "image/svg+xml",
       "sizes": "512x512"
     }
   ],
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "background_color": "#FAF7F2",
   "theme_color": "#FAF7F2",
   "display": "standalone",
