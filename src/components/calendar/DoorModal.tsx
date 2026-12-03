@@ -141,7 +141,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
               className="flex items-center gap-1.5 py-1.5 px-3 bg-white hover:bg-cream-200 border border-cream-300 rounded-xl text-cocoa-dark font-display font-semibold text-xs shadow-xs transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Advent</span>
+              <span>Wordvent</span>
             </button>
 
             <div className="text-center px-2">

@@ -76,7 +76,7 @@ export function useCalendarState() {
     }
 
     const now = new Date();
-    // Advent target year: 2026, Month 11 (December)
+    // Wordvent target year: 2026, Month 11 (December)
     const targetDate = new Date(2026, 11, day, 0, 0, 0);
     return now >= targetDate;
   }, [testMode, queryParams.preview, queryParams.simulatedDay]);

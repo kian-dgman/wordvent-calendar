@@ -56,7 +56,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           <div>
             <div className="flex items-center gap-1.5">
               <h1 className="font-display font-bold text-lg sm:text-xl text-cocoa-dark leading-tight">
-                Advent Calendar
+                Wordvent Calendar
               </h1>
               <span className="text-xs">❄️</span>
             </div>
@@ -68,24 +68,6 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
 
         {/* Action icons */}
         <div className="flex items-center gap-1.5">
-          {/* Test Mode Flag Toggle */}
-          <button
-            type="button"
-            onClick={onToggleTestMode}
-            title={testMode ? 'Test Mode Active (Days Unlocked)' : 'Enable Test Mode'}
-            className={`
-              flex items-center gap-1 py-1.5 px-2.5 rounded-xl border text-xs font-display font-bold transition-all shadow-xs
-              ${
-                testMode
-                  ? 'bg-amber-100 text-amber-900 border-amber-300 ring-2 ring-amber-300'
-                  : 'bg-white hover:bg-stone-100 text-stone-600 border-stone-200'
-              }
-            `}
-          >
-            <Beaker className="w-3.5 h-3.5 text-amber-600" />
-            <span className="hidden sm:inline">{testMode ? 'Testing' : 'Test'}</span>
-          </button>
-
           {/* Sound Toggle */}
           <button
             type="button"

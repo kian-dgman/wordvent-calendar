@@ -60,7 +60,7 @@ export const UnlockCountdown: React.FC<UnlockCountdownProps> = ({
     return (
       <div className="w-full bg-white/80 backdrop-blur-sm border border-emerald-300 rounded-2xl p-2.5 mb-3 flex items-center justify-center gap-2 text-xs font-bold text-emerald-800 shadow-sm">
         <Sparkles className="w-4 h-4 text-emerald-600" />
-        <span>All 24 Winter Doors Unlocked! Happy Advent! 🎄🦖</span>
+        <span>All 24 Winter Doors Unlocked! Happy Wordvent! 🎄🦖</span>
       </div>
     );
   }

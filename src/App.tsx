@@ -41,7 +41,7 @@ export const App: React.FC = () => {
       {/* Falling Snowflakes */}
       <Snowfall />
 
-      {/* Advent Grid */}
+      {/* Wordvent Grid */}
       <CalendarGrid
         schedule={CALENDAR_SCHEDULE}
         calendarState={state}
