@@ -17,6 +17,7 @@ export const App: React.FC = () => {
     isUnlocked,
     markDayCompleted,
     saveInProgress,
+    clearInProgress,
     toggleSound,
     resetAllState,
   } = useCalendarState();
@@ -65,6 +66,7 @@ export const App: React.FC = () => {
           calendarState={state}
           onCompleteDay={markDayCompleted}
           onSaveProgress={saveInProgress}
+          onClearProgress={clearInProgress}
           onToggleSound={toggleSound}
           showToast={showToast}
         />

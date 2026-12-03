@@ -5,13 +5,15 @@ import { useSoundOrHaptics } from '../../hooks/useSoundOrHaptics';
 
 interface ConnectionsGameProps {
   puzzle: ConnectionsPuzzle;
-  onComplete: (stats: { guessesTaken: number }) => void;
+  onComplete: (stats: { won?: boolean; guessesTaken: number; extraMessage?: string }) => void;
   savedState?: {
     solvedGroups: number[];
     mistakesRemaining: number;
     isSolved: boolean;
+    hasWon?: boolean;
   };
   onSaveState?: (state: any) => void;
+  onRetry?: () => void;
   showToast: (msg: string) => void;
   soundEnabled?: boolean;
 }
@@ -29,6 +31,7 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
   onComplete,
   savedState,
   onSaveState,
+  onRetry,
   showToast,
   soundEnabled = true,
 }) => {
@@ -36,6 +39,9 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [mistakesRemaining, setMistakesRemaining] = useState<number>(savedState?.mistakesRemaining ?? 4);
   const [isSolved, setIsSolved] = useState<boolean>(savedState?.isSolved || false);
+  const [hasWon, setHasWon] = useState<boolean>(
+    savedState?.hasWon ?? Boolean(savedState?.isSolved && (savedState?.mistakesRemaining ?? 4) > 0)
+  );
   const [isShaking, setIsShaking] = useState<boolean>(false);
 
   const { playTap, playPop, playSuccess, playError } = useSoundOrHaptics(soundEnabled);
@@ -57,8 +63,9 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
       solvedGroups: solvedGroupIndices,
       mistakesRemaining,
       isSolved,
+      hasWon,
     });
-  }, [solvedGroupIndices, mistakesRemaining, isSolved, onSaveState]);
+  }, [solvedGroupIndices, mistakesRemaining, isSolved, hasWon, onSaveState]);
 
   // Remove solved items from remaining pool
   const remainingItems = useMemo(() => {
@@ -118,9 +125,10 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
 
       if (nextSolved.length === 4) {
         setIsSolved(true);
+        setHasWon(true);
         playSuccess();
         setTimeout(() => {
-          onComplete({ guessesTaken: 4 + (4 - mistakesRemaining) });
+          onComplete({ won: true, guessesTaken: 4 + (4 - mistakesRemaining) });
         }, 800);
       }
     } else {
@@ -137,10 +145,16 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
 
       if (nextMistakes === 0) {
         showToast('Next time! Revealing categories...');
-        setSolvedGroupIndices([0, 1, 2, 3]);
+        const remainingIndices = [0, 1, 2, 3].filter((idx) => !solvedGroupIndices.includes(idx));
+        setSolvedGroupIndices([...solvedGroupIndices, ...remainingIndices]);
         setIsSolved(true);
+        setHasWon(false);
         setTimeout(() => {
-          onComplete({ guessesTaken: 8 });
+          onComplete({
+            won: false,
+            guessesTaken: 4 + 4,
+            extraMessage: 'Out of mistakes! Review the categories or try again.',
+          });
         }, 1500);
       }
     }
@@ -192,7 +206,7 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
                 whileTap={{ scale: 0.95 }}
                 onClick={() => toggleSelect(item)}
                 className={`
-                  h-18 sm:h-20 p-1.5 flex items-center justify-center text-center font-sans font-bold text-xs sm:text-sm rounded-lg transition-colors select-none
+                  min-h-[4.5rem] sm:h-20 p-1.5 flex items-center justify-center text-center font-sans font-bold text-[11px] sm:text-xs rounded-lg transition-colors select-none
                   ${
                     isSelected
                       ? 'bg-[#5a594e] text-white'
@@ -200,7 +214,7 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
                   }
                 `}
               >
-                <span className="uppercase leading-tight line-clamp-2">{item}</span>
+                <span className="uppercase leading-tight break-words">{item}</span>
               </motion.button>
             );
           })}
@@ -253,6 +267,17 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
             Submit
           </button>
         </div>
+      )}
+
+      {/* Try Again action after a loss */}
+      {isSolved && !hasWon && onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-4 py-2.5 px-6 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-sans font-semibold transition-colors"
+        >
+          Try Again
+        </button>
       )}
     </div>
   );

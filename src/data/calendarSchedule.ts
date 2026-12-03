@@ -12,12 +12,12 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
   },
   {
     day: 2,
-    title: 'Panem Arena Survival',
+    title: 'Are yeh... are yeh...',
     gameType: 'connections',
     puzzleId: 'day-02-connections',
     cuteBadgeEmoji: '🏹',
-    cuteBadgeName: 'Mockingjay Dino',
-    rewardNote: 'May the odds be ever in your favor! All 4 Hunger Games categories conquered.',
+    cuteBadgeName: 'Mockingjay',
+    rewardNote: 'May the odds be ever in your favor! From the 10th and 50th Games to the Mockingjay, you conquered Panem.',
   },
   {
     day: 3,

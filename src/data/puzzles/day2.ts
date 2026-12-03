@@ -2,27 +2,27 @@ import { ConnectionsPuzzle } from '../../types/puzzles';
 
 export const day2Puzzle: ConnectionsPuzzle = {
   id: 'day-02-connections',
-  title: 'Panem Arena Survival',
+  title: 'The Hunger Games Saga',
   groups: [
     {
-      category: 'Tribute Weapons & Gear',
+      category: 'District 12 Victors',
       difficulty: 1, // Yellow (Easiest)
-      items: ['BOW', 'TRIDENT', 'SPEAR', 'KNIFE'],
+      items: ['KATNISS', 'PEETA', 'HAYMITCH', 'LUCY GRAY'],
     },
     {
-      category: 'Deadly Arena Mutts & Hazards',
+      category: 'Arena Mutts Across Panem',
       difficulty: 2, // Green
-      items: ['TRACKER JACKER', 'NIGHTLOCK', 'ACID FOG', 'JABBERJAY'],
+      items: ['TRACKER JACKER', 'JABBERJAY', 'RAINBOW SNAKES', 'CANDY-PINK BIRDS'],
     },
     {
-      category: 'District 12 Residents',
+      category: 'Ballad of Songbirds & Snakes',
       difficulty: 3, // Blue
-      items: ['KATNISS', 'PEETA', 'HAYMITCH', 'PRIMROSE'],
+      items: ['SEJANUS', 'DR. GAUL', 'HIGHBOTTOM', 'TIGRIS'],
     },
     {
-      category: 'Capitol Figures & Gamemakers',
+      category: "Haymitch's 50th Games (Sunrise)",
       difficulty: 4, // Purple (Tricky)
-      items: ['SNOW', 'EFFIE', 'CAESAR', 'CINNA'],
+      items: ['MAYSILEE', 'LENORE DOVE', '48 TRIBUTES', 'VOLCANO'],
     },
   ],
 };

@@ -7,12 +7,13 @@ import { evaluateWordleGuess, LetterStatus } from '../../utils/wordleEvaluation'
 
 interface WordleGameProps {
   puzzle: WordlePuzzle;
-  onComplete: (stats: { guessesTaken: number }) => void;
+  onComplete: (stats: { won?: boolean; guessesTaken: number; extraMessage?: string }) => void;
   savedState?: {
     guesses: string[];
     isSolved: boolean;
   };
   onSaveState?: (state: any) => void;
+  onRetry?: () => void;
   showToast: (msg: string) => void;
   soundEnabled?: boolean;
 }
@@ -22,6 +23,7 @@ export const WordleGame: React.FC<WordleGameProps> = ({
   onComplete,
   savedState,
   onSaveState,
+  onRetry,
   showToast,
   soundEnabled = true,
 }) => {
@@ -136,11 +138,18 @@ export const WordleGame: React.FC<WordleGameProps> = ({
         showToast(compliment);
 
         setTimeout(() => {
-          onComplete({ guessesTaken: nextGuesses.length });
+          onComplete({ won: true, guessesTaken: nextGuesses.length });
         }, 1500);
       } else if (nextGuesses.length >= maxGuesses) {
         showToast(`The hidden word was ${targetWord}`);
         playError();
+        setTimeout(() => {
+          onComplete({
+            won: false,
+            guessesTaken: nextGuesses.length,
+            extraMessage: `The hidden word was ${targetWord}.`,
+          });
+        }, 1200);
       }
     }, revealTotalDuration);
 
@@ -244,6 +253,17 @@ export const WordleGame: React.FC<WordleGameProps> = ({
           );
         })}
       </div>
+
+      {/* Try Again action after a loss */}
+      {!isSolved && guesses.length >= maxGuesses && onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mb-3 py-2 px-5 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-sans font-semibold transition-colors"
+        >
+          Try Again
+        </button>
+      )}
 
       {/* On-Screen Touch Keyboard */}
       <div className="w-full mt-auto">

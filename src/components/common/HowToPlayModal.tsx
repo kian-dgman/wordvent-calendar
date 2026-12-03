@@ -24,10 +24,10 @@ const INSTRUCTIONS: Record<GameType, { title: string; bullets: string[] }> = {
     title: 'How to Play Connections',
     bullets: [
       'Find 4 groups of 4 related items.',
-      'Select 4 items and tap "Submit Guess".',
+      'Select 4 items and tap "Submit".',
       'Look out for words that seem to fit multiple categories!',
       'Categories range from Yellow (Easiest) to Purple (Tricky & clever).',
-      'You have 4 mistakes before hints or reveals.',
+      'You have 4 mistakes before the round ends.',
     ],
   },
   'bracket-city': {
