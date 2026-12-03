@@ -5,24 +5,24 @@ export const day2Puzzle: ConnectionsPuzzle = {
   title: 'The Hunger Games Saga',
   groups: [
     {
-      category: 'District 12 Victors',
+      category: 'Tribute Weapons & Gear',
       difficulty: 1, // Yellow (Easiest)
+      items: ['BOW', 'TRIDENT', 'SPEAR', 'KNIFE'],
+    },
+    {
+      category: 'Deadly Arena Hazards',
+      difficulty: 2, // Green
+      items: ['TRACKER JACKER', 'NIGHTLOCK', 'ACID FOG', 'JABBERJAY'],
+    },
+    {
+      category: 'District 12 Victors',
+      difficulty: 3, // Blue
       items: ['KATNISS', 'PEETA', 'HAYMITCH', 'LUCY GRAY'],
     },
     {
-      category: 'Arena Mutts Across Panem',
-      difficulty: 2, // Green
-      items: ['TRACKER JACKER', 'JABBERJAY', 'RAINBOW SNAKES', 'CANDY-PINK BIRDS'],
-    },
-    {
-      category: 'Ballad of Songbirds & Snakes',
-      difficulty: 3, // Blue
-      items: ['SEJANUS', 'DR. GAUL', 'HIGHBOTTOM', 'TIGRIS'],
-    },
-    {
-      category: "Haymitch's 50th Games (Sunrise)",
+      category: 'Prequels & 50th Games',
       difficulty: 4, // Purple (Tricky)
-      items: ['MAYSILEE', 'LENORE DOVE', '48 TRIBUTES', 'VOLCANO'],
+      items: ['DR. GAUL', 'MAYSILEE', 'LENORE DOVE', '48 TRIBUTES'],
     },
   ],
 };
