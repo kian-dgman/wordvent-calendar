@@ -2,8 +2,19 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, EyeOff } from 'lucide-react';
 import { BracketCityPuzzle } from '../../types/puzzles';
-import { isFuzzyMatch } from '../../utils/textNormalization';
 import { useSoundOrHaptics } from '../../hooks/useSoundOrHaptics';
+import {
+  BracketNode,
+  getRank,
+  parseBracketAst,
+  isClueInnermost,
+  collectClueIds,
+  collectInnermostClues,
+  renderResolvedSentence,
+  getAcceptedAnswers,
+  findMatchingInnermostClue,
+  getRevealPenalty,
+} from '../../utils/bracketCityEngine';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -27,138 +38,6 @@ interface BracketCityGameProps {
   onSaveState?: (state: any) => void;
   showToast: (msg: string) => void;
   soundEnabled?: boolean;
-}
-
-type BracketNode =
-  | { kind: 'text'; text: string }
-  | { kind: 'clue'; id: string; children: BracketNode[] };
-
-// ─── Rank System ──────────────────────────────────────────────────────────────
-
-function getRank(
-  score: number,
-  wrongGuesses: number,
-  usedReveal: boolean,
-  usedBackspaceOrEdit: boolean
-): string {
-  if (score >= 100 && wrongGuesses === 0 && !usedReveal && !usedBackspaceOrEdit) return 'Puppet Master';
-  if (score >= 100 && wrongGuesses === 0 && !usedReveal) return 'Kingmaker';
-  if (score >= 90) return 'Power Broker';
-  if (score >= 75) return 'Mayor';
-  if (score >= 55) return 'Chief of Police';
-  if (score >= 35) return 'Commuter';
-  if (score >= 15) return 'Resident';
-  return 'Tourist';
-}
-
-// ─── AST Parsing & Helpers ────────────────────────────────────────────────────
-
-function parseBracketAst(text: string): BracketNode[] {
-  const root: BracketNode[] = [];
-  const stack: { id: string; children: BracketNode[] }[] = [];
-  let textBuffer = '';
-  let nextId = 0;
-
-  const currentChildren = () =>
-    stack.length > 0 ? stack[stack.length - 1].children : root;
-
-  const flushText = () => {
-    if (textBuffer.length > 0) {
-      currentChildren().push({ kind: 'text', text: textBuffer });
-      textBuffer = '';
-    }
-  };
-
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === '[') {
-      flushText();
-      stack.push({ id: `clue-${nextId++}`, children: [] });
-    } else if (ch === ']') {
-      flushText();
-      const finished = stack.pop();
-      if (finished) {
-        currentChildren().push({
-          kind: 'clue',
-          id: finished.id,
-          children: finished.children,
-        });
-      }
-    } else {
-      textBuffer += ch;
-    }
-  }
-  flushText();
-
-  while (stack.length > 0) {
-    const unclosed = stack.pop()!;
-    currentChildren().push({ kind: 'text', text: '[' }, ...unclosed.children);
-  }
-
-  return root;
-}
-
-function getCluePromptText(
-  node: Extract<BracketNode, { kind: 'clue' }>,
-  resolvedMap: Record<string, string>
-): string {
-  return node.children
-    .map((child) => {
-      if (child.kind === 'text') return child.text;
-      return resolvedMap[child.id] ?? `[${getCluePromptText(child, resolvedMap)}]`;
-    })
-    .join('');
-}
-
-function isClueInnermost(
-  node: Extract<BracketNode, { kind: 'clue' }>,
-  resolvedMap: Record<string, string>
-): boolean {
-  if (resolvedMap[node.id]) return false;
-  return node.children.every((child) => {
-    if (child.kind === 'text') return true;
-    return Boolean(resolvedMap[child.id]);
-  });
-}
-
-function collectClueIds(nodes: BracketNode[]): string[] {
-  const ids: string[] = [];
-  for (const node of nodes) {
-    if (node.kind === 'clue') {
-      ids.push(node.id);
-      ids.push(...collectClueIds(node.children));
-    }
-  }
-  return ids;
-}
-
-function collectInnermostClues(
-  nodes: BracketNode[],
-  resolvedMap: Record<string, string>
-): { id: string; prompt: string }[] {
-  const list: { id: string; prompt: string }[] = [];
-  for (const node of nodes) {
-    if (node.kind !== 'clue') continue;
-    if (resolvedMap[node.id]) continue;
-    if (isClueInnermost(node, resolvedMap)) {
-      list.push({ id: node.id, prompt: getCluePromptText(node, resolvedMap) });
-    } else {
-      list.push(...collectInnermostClues(node.children, resolvedMap));
-    }
-  }
-  return list;
-}
-
-function renderResolvedSentence(
-  nodes: BracketNode[],
-  resolvedMap: Record<string, string>
-): string {
-  return nodes
-    .map((node) => {
-      if (node.kind === 'text') return node.text;
-      return resolvedMap[node.id] ?? `[${getCluePromptText(node, resolvedMap)}]`;
-    })
-    .join('');
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -296,13 +175,7 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
   }, [isSolved, innermostClues, selectedClueId, handleSelectClue]);
 
   const getAcceptedList = useCallback(
-    (prompt: string): string[] => {
-      if (puzzle.clueAnswers[prompt]) return puzzle.clueAnswers[prompt];
-      const key = Object.keys(puzzle.clueAnswers).find(
-        (k) => k.trim().toLowerCase() === prompt.trim().toLowerCase()
-      );
-      return key ? puzzle.clueAnswers[key] : [];
-    },
+    (prompt: string): string[] => getAcceptedAnswers(puzzle.clueAnswers, prompt),
     [puzzle.clueAnswers]
   );
 
@@ -310,28 +183,18 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
     e?.preventDefault();
     if (!inputValue.trim() || isSolved || innermostClues.length === 0) return;
 
-    // Match against any active innermost clue (prioritizing the selected one if it matches)
-    const orderedClues = activeClue
-      ? [activeClue, ...innermostClues.filter((c) => c.id !== activeClue.id)]
-      : innermostClues;
+    const match = findMatchingInnermostClue(
+      inputValue,
+      innermostClues,
+      puzzle.clueAnswers,
+      activeClue?.id
+    );
 
-    let matchedClue: { id: string; prompt: string } | null = null;
-    let matchedCanonical = '';
-
-    for (const clue of orderedClues) {
-      const acceptedList = getAcceptedList(clue.prompt);
-      if (acceptedList.length > 0 && isFuzzyMatch(inputValue, acceptedList)) {
-        matchedClue = clue;
-        matchedCanonical = acceptedList[0];
-        break;
-      }
-    }
-
-    if (matchedClue) {
+    if (match) {
       playPop();
-      setResolvedMap((prev) => ({ ...prev, [matchedClue!.id]: matchedCanonical }));
+      setResolvedMap((prev) => ({ ...prev, [match.clue.id]: match.canonical }));
       setInputValue('');
-      showToast(`"${matchedCanonical}"`);
+      showToast(`"${match.canonical}"`);
     } else {
       setIsShaking(true);
       playError();
@@ -360,7 +223,7 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
     const acceptedList = getAcceptedList(activeClue.prompt);
     if (!acceptedList.length) return;
     const canonical = acceptedList[0];
-    const penalty = peekedLetter ? 15 : 20;
+    const penalty = getRevealPenalty(Boolean(peekedLetter));
     playPop();
     setScore((prev) => Math.max(0, prev - penalty));
     setUsedReveal(true);
