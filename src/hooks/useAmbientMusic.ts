@@ -6,14 +6,19 @@ interface NoteStep {
   bass?: number;
 }
 
-// Note frequencies (Hz) for a warm C-major / F-major music-box medley
+// Note frequencies (Hz) for a warm music-box medley
 const N = {
+  G3: 196.0,
+  A3: 220.0,
+  B3: 246.94,
   C4: 261.63,
   D4: 293.66,
   E4: 329.63,
   F4: 349.23,
+  Fs4: 369.99,
   G4: 392.0,
   A4: 440.0,
+  Bb4: 466.16,
   B4: 493.88,
   C5: 523.25,
   D5: 587.33,
@@ -23,9 +28,9 @@ const N = {
   A5: 880.0,
 };
 
-// Gentle Christmas music-box medley: "We Wish You a Merry Christmas" + "Jingle Bells" + "Silent Night"
+// Full-length cozy Christmas music-box medley
 const MEDLEY: NoteStep[] = [
-  // "We Wish You a Merry Christmas" (soft music-box)
+  // 1. "We Wish You a Merry Christmas" (Full A + B + A)
   { freq: N.G4, beats: 1, bass: N.C4 },
   { freq: N.C5, beats: 1 },
   { freq: N.C5, beats: 0.5 },
@@ -56,9 +61,143 @@ const MEDLEY: NoteStep[] = [
   { freq: N.D5, beats: 1 },
   { freq: N.B4, beats: 1 },
   { freq: N.C5, beats: 2, bass: N.C4 },
-  { freq: 0, beats: 1 },
+  // B section: "Good tidings we bring..."
+  { freq: N.G4, beats: 1 },
+  { freq: N.C5, beats: 1, bass: N.C4 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.B4, beats: 2, bass: N.G4 },
+  { freq: N.B4, beats: 1 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.B4, beats: 1 },
+  { freq: N.A4, beats: 1, bass: N.F4 },
+  { freq: N.G4, beats: 2 },
+  { freq: N.D5, beats: 1, bass: N.G4 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 1, bass: N.C4 },
+  { freq: N.G5, beats: 1 },
+  { freq: N.G4, beats: 1, bass: N.G3 },
+  { freq: N.G4, beats: 0.5 },
+  { freq: N.G4, beats: 0.5 },
+  { freq: N.A4, beats: 1, bass: N.F4 },
+  { freq: N.D5, beats: 1, bass: N.G4 },
+  { freq: N.B4, beats: 1 },
+  { freq: N.C5, beats: 2, bass: N.C4 },
+  // A reprise
+  { freq: N.G4, beats: 1 },
+  { freq: N.C5, beats: 1, bass: N.C4 },
+  { freq: N.C5, beats: 0.5 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.C5, beats: 0.5 },
+  { freq: N.B4, beats: 0.5 },
+  { freq: N.A4, beats: 1, bass: N.F4 },
+  { freq: N.A4, beats: 1 },
+  { freq: N.A4, beats: 1 },
+  { freq: N.D5, beats: 1, bass: N.G4 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.E5, beats: 0.5 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.C5, beats: 0.5 },
+  { freq: N.B4, beats: 1, bass: N.E4 },
+  { freq: N.G4, beats: 1 },
+  { freq: N.G4, beats: 1 },
+  { freq: N.E5, beats: 1, bass: N.A4 },
+  { freq: N.E5, beats: 0.5 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.E5, beats: 0.5 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.C5, beats: 1, bass: N.F4 },
+  { freq: N.A4, beats: 1 },
+  { freq: N.G4, beats: 0.5 },
+  { freq: N.G4, beats: 0.5 },
+  { freq: N.A4, beats: 1, bass: N.G4 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.B4, beats: 1 },
+  { freq: N.C5, beats: 3, bass: N.C4 },
+  { freq: 0, beats: 2 },
 
-  // "Jingle Bells" (gentle celesta chorus)
+  // 2. "Jingle Bells" (Full Verse + Full Chorus)
+  // Verse: "Dashing through the snow..."
+  { freq: N.G4, beats: 1, bass: N.C4 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.G4, beats: 3, bass: N.C4 },
+  { freq: N.G4, beats: 0.5 },
+  { freq: N.G4, beats: 0.5 },
+  { freq: N.G4, beats: 1, bass: N.C4 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.A4, beats: 3, bass: N.F4 },
+  { freq: 0, beats: 1 },
+  { freq: N.A4, beats: 1, bass: N.F4 },
+  { freq: N.F5, beats: 1 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.B4, beats: 3, bass: N.G4 },
+  { freq: 0, beats: 1 },
+  { freq: N.G5, beats: 1, bass: N.G4 },
+  { freq: N.G5, beats: 1 },
+  { freq: N.F5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.E5, beats: 3, bass: N.C4 },
+  { freq: 0, beats: 1 },
+  { freq: N.G4, beats: 1, bass: N.C4 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.G4, beats: 3, bass: N.C4 },
+  { freq: 0, beats: 1 },
+  { freq: N.G4, beats: 1, bass: N.C4 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.A4, beats: 3, bass: N.F4 },
+  { freq: N.A4, beats: 1 },
+  { freq: N.A4, beats: 1, bass: N.F4 },
+  { freq: N.F5, beats: 1 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.G5, beats: 1, bass: N.G4 },
+  { freq: N.G5, beats: 1 },
+  { freq: N.G5, beats: 1 },
+  { freq: N.G5, beats: 1 },
+  { freq: N.A5, beats: 1, bass: N.G4 },
+  { freq: N.G5, beats: 1 },
+  { freq: N.F5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 3, bass: N.C4 },
+  { freq: 0, beats: 1 },
+  // Chorus: "Jingle bells, jingle bells..."
+  { freq: N.E5, beats: 1, bass: N.C4 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.E5, beats: 2 },
+  { freq: N.E5, beats: 1, bass: N.C4 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.E5, beats: 2 },
+  { freq: N.E5, beats: 1, bass: N.G4 },
+  { freq: N.G5, beats: 1 },
+  { freq: N.C5, beats: 1.5 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.E5, beats: 3, bass: N.C4 },
+  { freq: 0, beats: 1 },
+  { freq: N.F5, beats: 1, bass: N.F4 },
+  { freq: N.F5, beats: 1 },
+  { freq: N.F5, beats: 1.5 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.F5, beats: 1, bass: N.C4 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.E5, beats: 0.5 },
+  { freq: N.E5, beats: 0.5 },
+  { freq: N.E5, beats: 1, bass: N.G4 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 2, bass: N.G4 },
+  { freq: N.G5, beats: 2 },
   { freq: N.E5, beats: 1, bass: N.C4 },
   { freq: N.E5, beats: 1 },
   { freq: N.E5, beats: 2 },
@@ -85,9 +224,9 @@ const MEDLEY: NoteStep[] = [
   { freq: N.F5, beats: 1 },
   { freq: N.D5, beats: 1 },
   { freq: N.C5, beats: 3, bass: N.C4 },
-  { freq: 0, beats: 1.5 },
+  { freq: 0, beats: 2 },
 
-  // "Silent Night" (opening phrase)
+  // 3. "Silent Night" (Complete Verse)
   { freq: N.G4, beats: 1.5, bass: N.C4 },
   { freq: N.A4, beats: 0.5 },
   { freq: N.G4, beats: 1 },
@@ -102,6 +241,113 @@ const MEDLEY: NoteStep[] = [
   { freq: N.C5, beats: 2, bass: N.C4 },
   { freq: N.C5, beats: 1 },
   { freq: N.G4, beats: 3 },
+  { freq: N.A4, beats: 2, bass: N.F4 },
+  { freq: N.A4, beats: 1 },
+  { freq: N.C5, beats: 1.5 },
+  { freq: N.B4, beats: 0.5 },
+  { freq: N.A4, beats: 1 },
+  { freq: N.G4, beats: 1.5, bass: N.C4 },
+  { freq: N.A4, beats: 0.5 },
+  { freq: N.G4, beats: 1 },
+  { freq: N.E4, beats: 3 },
+  { freq: N.A4, beats: 2, bass: N.F4 },
+  { freq: N.A4, beats: 1 },
+  { freq: N.C5, beats: 1.5 },
+  { freq: N.B4, beats: 0.5 },
+  { freq: N.A4, beats: 1 },
+  { freq: N.G4, beats: 1.5, bass: N.C4 },
+  { freq: N.A4, beats: 0.5 },
+  { freq: N.G4, beats: 1 },
+  { freq: N.E4, beats: 3 },
+  { freq: N.D5, beats: 2, bass: N.G4 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.F5, beats: 1.5 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.B4, beats: 1 },
+  { freq: N.C5, beats: 3, bass: N.C4 },
+  { freq: N.E5, beats: 3 },
+  { freq: N.C5, beats: 1.5, bass: N.C4 },
+  { freq: N.G4, beats: 0.5 },
+  { freq: N.E4, beats: 1 },
+  { freq: N.G4, beats: 1.5, bass: N.G3 },
+  { freq: N.F4, beats: 0.5 },
+  { freq: N.D4, beats: 1 },
+  { freq: N.C4, beats: 4, bass: N.C4 },
+  { freq: 0, beats: 2 },
+
+  // 4. "Deck the Halls" (Full A + A + B + A)
+  // A1: "Deck the halls with boughs of holly..."
+  { freq: N.G5, beats: 1.5, bass: N.C4 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 1, bass: N.F4 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.E5, beats: 1, bass: N.C4 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.D5, beats: 0.5, bass: N.G4 },
+  { freq: N.E5, beats: 0.5 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.E5, beats: 1.5, bass: N.C4 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.C5, beats: 1, bass: N.G4 },
+  { freq: N.B4, beats: 1 },
+  { freq: N.C5, beats: 2, bass: N.C4 },
+  // A2: "'Tis the season to be jolly..."
+  { freq: N.G5, beats: 1.5, bass: N.C4 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 1, bass: N.F4 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.E5, beats: 1, bass: N.C4 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.D5, beats: 0.5, bass: N.G4 },
+  { freq: N.E5, beats: 0.5 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.E5, beats: 1.5, bass: N.C4 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.C5, beats: 1, bass: N.G4 },
+  { freq: N.B4, beats: 1 },
+  { freq: N.C5, beats: 2, bass: N.C4 },
+  // B: "Don we now our gay apparel..."
+  { freq: N.D5, beats: 1.5, bass: N.G4 },
+  { freq: N.E5, beats: 0.5 },
+  { freq: N.F5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.E5, beats: 1.5, bass: N.C4 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.G5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.E5, beats: 0.5, bass: N.A4 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.G5, beats: 1 },
+  { freq: N.A5, beats: 0.5, bass: N.F4 },
+  { freq: N.G5, beats: 0.5 },
+  { freq: N.F5, beats: 1 },
+  { freq: N.E5, beats: 1.5, bass: N.G4 },
+  { freq: N.D5, beats: 0.5 },
+  { freq: N.C5, beats: 2, bass: N.C4 },
+  // A3: "Troll the ancient Yuletide carol..."
+  { freq: N.G5, beats: 1.5, bass: N.C4 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.E5, beats: 1 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 1, bass: N.F4 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.E5, beats: 1, bass: N.C4 },
+  { freq: N.C5, beats: 1 },
+  { freq: N.A5, beats: 0.5, bass: N.F4 },
+  { freq: N.A5, beats: 0.5 },
+  { freq: N.A5, beats: 0.5 },
+  { freq: N.A5, beats: 0.5 },
+  { freq: N.G5, beats: 1.5, bass: N.C4 },
+  { freq: N.F5, beats: 0.5 },
+  { freq: N.E5, beats: 1, bass: N.G4 },
+  { freq: N.D5, beats: 1 },
+  { freq: N.C5, beats: 3, bass: N.C4 },
   { freq: 0, beats: 2 },
 ];
 
@@ -184,6 +430,25 @@ export function useAmbientMusic(enabled: boolean) {
       timerRef.current = window.setTimeout(scheduleNext, stepMs);
     };
 
+    const unlockIOSAudio = (ctx: AudioContext) => {
+      try {
+        // iOS 17+ Safari: use playback audio session so Web Audio plays reliably
+        const nav = navigator as unknown as { audioSession?: { type: string } };
+        if (nav.audioSession && nav.audioSession.type !== 'playback') {
+          nav.audioSession.type = 'playback';
+        }
+      } catch {}
+
+      try {
+        // Classic iOS Safari Web Audio unlock: start a 1-sample silent buffer synchronously inside gesture
+        const buffer = ctx.createBuffer(1, 1, 22050);
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        source.start(0);
+      } catch {}
+    };
+
     const ensureStarted = (fromGesture: boolean) => {
       if (!enabledRef.current || document.hidden) return;
       if (!ctxRef.current) {
@@ -205,6 +470,10 @@ export function useAmbientMusic(enabled: boolean) {
       }
 
       const ctx = ctxRef.current;
+      if (fromGesture) {
+        unlockIOSAudio(ctx);
+      }
+
       if (ctx.state === 'suspended') {
         ctx
           .resume()
