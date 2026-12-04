@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Volume2, VolumeX, Sparkles, RefreshCw } from 'lucide-react';
+import { Award, Volume2, VolumeX, Music, Sparkles, RefreshCw } from 'lucide-react';
 import { CalendarDayConfig, StoredCalendarState } from '../../types/puzzles';
 import { DoorCard } from './DoorCard';
 import { UnlockCountdown } from './UnlockCountdown';
@@ -12,6 +12,7 @@ interface CalendarGridProps {
   onOpenDoor: (day: number) => void;
   onOpenBadges: () => void;
   onToggleSound: () => void;
+  onToggleMusic: () => void;
   onReset: () => void;
   testMode: boolean;
   onToggleTestMode: () => void;
@@ -27,6 +28,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   onOpenDoor,
   onOpenBadges,
   onToggleSound,
+  onToggleMusic,
   onReset,
   testMode,
   isPreview,
@@ -67,11 +69,27 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
 
         {/* Action icons */}
         <div className="flex items-center gap-1.5">
+          {/* Ambient Christmas Music Toggle */}
+          <button
+            type="button"
+            onClick={onToggleMusic}
+            aria-label="Toggle Christmas Music"
+            title={(calendarState.musicEnabled ?? true) ? 'Pause Christmas Music' : 'Play Christmas Music'}
+            className={`p-2 rounded-xl border shadow-xs transition-colors ${
+              (calendarState.musicEnabled ?? true)
+                ? 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-600'
+                : 'bg-white hover:bg-stone-50 border-stone-200 text-stone-400'
+            }`}
+          >
+            <Music className="w-4 h-4" />
+          </button>
+
           {/* Sound Toggle */}
           <button
             type="button"
             onClick={onToggleSound}
             aria-label="Toggle Sound"
+            title={calendarState.soundEnabled ? 'Mute Sound Effects' : 'Enable Sound Effects'}
             className="p-2 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 shadow-xs transition-colors"
           >
             {calendarState.soundEnabled ? (

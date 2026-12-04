@@ -6,6 +6,8 @@ import { DoorModal } from './components/calendar/DoorModal';
 import { BadgeShelfModal } from './components/common/BadgeShelfModal';
 import { Toast } from './components/common/Toast';
 import { Snowfall } from './components/common/Snowfall';
+import { FestiveBackdrop } from './components/common/FestiveBackdrop';
+import { useAmbientMusic } from './hooks/useAmbientMusic';
 
 export const App: React.FC = () => {
   const {
@@ -19,8 +21,12 @@ export const App: React.FC = () => {
     saveInProgress,
     clearInProgress,
     toggleSound,
+    toggleMusic,
     resetAllState,
   } = useCalendarState();
+
+  const musicEnabled = state.musicEnabled ?? true;
+  useAmbientMusic(musicEnabled);
 
   const [activeDay, setActiveDay] = useState<number | null>(null);
   const [showBadgeShelf, setShowBadgeShelf] = useState<boolean>(false);
@@ -38,8 +44,9 @@ export const App: React.FC = () => {
     : null;
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-gradient-to-b from-[#f0f9ff] via-[#FAF7F2] to-[#f5efe6] text-cocoa-dark font-sans select-none antialiased relative">
-      {/* Falling Snowflakes */}
+    <div className="min-h-[100dvh] flex flex-col bg-gradient-to-b from-[#ffe4e6] via-[#fff6ec] to-[#dcfce7] text-cocoa-dark font-sans select-none antialiased relative">
+      {/* Festive Christmas Backdrop & Falling Snowflakes */}
+      <FestiveBackdrop />
       <Snowfall />
 
       {/* Wordvent Grid */}
@@ -50,6 +57,7 @@ export const App: React.FC = () => {
         onOpenDoor={(day) => setActiveDay(day)}
         onOpenBadges={() => setShowBadgeShelf(true)}
         onToggleSound={toggleSound}
+        onToggleMusic={toggleMusic}
         onReset={resetAllState}
         testMode={testMode}
         onToggleTestMode={toggleTestMode}

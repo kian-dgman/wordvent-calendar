@@ -151,4 +151,5 @@ export interface StoredCalendarState {
   unlockedBadges: string[];
   hasSeenIntro: boolean;
   soundEnabled: boolean;
+  musicEnabled?: boolean;
 }

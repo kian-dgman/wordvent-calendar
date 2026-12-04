@@ -10,6 +10,7 @@ const DEFAULT_STATE: StoredCalendarState = {
   unlockedBadges: [],
   hasSeenIntro: false,
   soundEnabled: true,
+  musicEnabled: true,
 };
 
 function getQueryParams() {
@@ -140,6 +141,10 @@ export function useCalendarState() {
     setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
   }, []);
 
+  const toggleMusic = useCallback(() => {
+    setState((prev) => ({ ...prev, musicEnabled: !(prev.musicEnabled ?? true) }));
+  }, []);
+
   const setHasSeenIntro = useCallback((seen: boolean) => {
     setState((prev) => ({ ...prev, hasSeenIntro: seen }));
   }, []);
@@ -162,6 +167,7 @@ export function useCalendarState() {
     saveInProgress,
     clearInProgress,
     toggleSound,
+    toggleMusic,
     setHasSeenIntro,
     resetAllState,
   };

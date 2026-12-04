@@ -96,6 +96,20 @@ button, [role="button"], input {
   animation: snowFall linear infinite;
 }
 
+/* Twinkling fairy lights */
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
 /* Pop animation when typing in Wordle */
 @keyframes popIn {
   0% {
