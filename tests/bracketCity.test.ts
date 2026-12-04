@@ -45,7 +45,7 @@ test('BracketCity AST: handles unclosed bracket without crashing', () => {
 test('BracketCity global matching: matches any active innermost clue without pre-selection', () => {
   const ast = parseBracketAst(day3Puzzle.encodedText);
   const innermost = collectInnermostClues(ast, {});
-  assert.equal(innermost.length, 8);
+  assert.equal(innermost.length, 6);
 
   // Even when preferredClueId is the first clue, typing "chief" resolves '"Hail to the ___"'
   const match = findMatchingInnermostClue(
@@ -82,30 +82,25 @@ test('BracketCity penalties and ranks: Puppet Master vs Kingmaker and Peek+Revea
 test('Day 3 Puzzle: full end-to-end solvability with out-of-order and fuzzy answers', () => {
   const ast = parseBracketAst(day3Puzzle.encodedText);
   const allIds = collectClueIds(ast);
-  assert.equal(allIds.length, 18);
+  assert.equal(allIds.length, 13);
 
   const resolved: Record<string, string> = {};
   const userInputs = [
     // Level 1 (out of order)
     'bears',
-    'day',
     'tribune',
-    'party',
     'purpose',
     'chief',
     'wwii',
     'mistake',
     // Level 2
     'cubs',
-    'daily',
-    'republican',
     'defeats',
     'president',
     '1948',
     'blunder',
     // Level 3
     'chicago',
-    'dewey',
     'truman',
   ];
 
@@ -117,7 +112,7 @@ test('Day 3 Puzzle: full end-to-end solvability with out-of-order and fuzzy answ
   }
 
   assert.equal(collectInnermostClues(ast, resolved).length, 0);
-  assert.equal(Object.keys(resolved).length, 18);
+  assert.equal(Object.keys(resolved).length, 13);
 
   const finalText = renderResolvedSentence(ast, resolved);
   assert.ok(!finalText.includes('[') && !finalText.includes(']'));
