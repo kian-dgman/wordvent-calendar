@@ -4,27 +4,27 @@ export const day3Puzzle: BracketCityPuzzle = {
   id: 'day-03-bracket-city',
   title: 'DECEMBER 3, 2026',
   encodedText:
-    'Before boarding a flight at [Chicago airport whose code is O-R-[letter after C]], travelers passing through [suburb next to O\'Hare known for Allstate [sports and concert venue]] and [enclave nicknamed "[land surrounded by water] Within a City" near Harlem Irving [word after Harlem Irving at "The HIP"]] — bordering [[Prairie state]\'s largest city]\'s [Northwest Side area home to Wilbur [Orville\'s aviation brother] College] neighborhood — often grab [Chicago-style deep-crust [Italian pie]], cheer at [ivy-covered home of the [baby bears] in Chicago], or stroll [pier on [Great Lake bordering Chicago]].',
+    '[Illinois city where [baby [large forest mammals]] play] [occurring every [1/7 of a week]] [Roman official — or famous Chicago paper] Prints "[1948 G-O-[letter after O] nominee Thomas ___] [verb meaning "beats" in this headline] [33rd U.S. [commander-in-[top boss]]]" in [year after 194[Snow White\'s dwarf count]] Election [major mistake or gaffe]',
   clueAnswers: {
     // Innermost (level 1)
-    'letter after C': ['D'],
-    'sports and concert venue': ['Arena'],
-    'land surrounded by water': ['Island'],
-    'word after Harlem Irving at "The HIP"': ['Plaza'],
-    'Prairie state': ['Illinois', 'IL'],
-    "Orville's aviation brother": ['Wright'],
-    'Italian pie': ['pizza'],
-    'baby bears': ['Cubs'],
-    'Great Lake bordering Chicago': ['Lake Michigan', 'Michigan'],
+    'large forest mammals': ['bears'],
+    '1/7 of a week': ['day'],
+    'Roman official — or famous Chicago paper': ['Tribune', 'Chicago Tribune'],
+    'letter after O': ['P'],
+    'verb meaning "beats" in this headline': ['Defeats', 'Beats'],
+    'top boss': ['chief'],
+    "Snow White's dwarf count": ['7', 'seven'],
+    'major mistake or gaffe': ['Blunder', 'Gaffe', 'Error'],
 
-    // Outer (level 2)
-    'Chicago airport whose code is O-R-D': ["O'Hare", 'OHare', 'O Hare', "O'Hare Airport", "O'Hare International Airport"],
-    "suburb next to O'Hare known for Allstate Arena": ['Rosemont'],
-    'enclave nicknamed "Island Within a City" near Harlem Irving Plaza': ['Norridge'],
-    "Illinois's largest city": ['Chicago'],
-    'Northwest Side area home to Wilbur Wright College': ['Dunning'],
-    'Chicago-style deep-crust pizza': ['deep dish pizza', 'deep dish'],
-    'ivy-covered home of the Cubs in Chicago': ['Wrigley Field', 'Wrigley'],
-    'pier on Lake Michigan': ['Navy Pier'],
+    // Mid-level (level 2)
+    'baby bears': ['Cubs'],
+    'occurring every day': ['Daily'],
+    '1948 G-O-P nominee Thomas ___': ['Dewey', 'Thomas Dewey'],
+    'commander-in-chief': ['President'],
+    'year after 1947': ['1948'],
+
+    // Outer (level 3)
+    'Illinois city where Cubs play': ['Chicago'],
+    '33rd U.S. President': ['Truman', 'Harry Truman', 'Harry S. Truman'],
   },
 };
