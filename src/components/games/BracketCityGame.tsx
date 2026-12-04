@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CornerDownLeft, Eye, EyeOff, Trophy } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { BracketCityPuzzle } from '../../types/puzzles';
 import { isFuzzyMatch } from '../../utils/textNormalization';
 import { useSoundOrHaptics } from '../../hooks/useSoundOrHaptics';
@@ -363,8 +363,8 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
             key={idx}
             className={
               insideButton
-                ? 'font-sans font-semibold text-xs sm:text-sm'
-                : 'text-stone-800 font-serif text-base sm:text-lg leading-[2.1]'
+                ? 'font-mono text-sm sm:text-[15px]'
+                : 'text-stone-900 font-mono text-sm sm:text-[15px] leading-[2.1]'
             }
           >
             {node.text}
@@ -379,8 +379,8 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
             key={node.id}
             className={
               insideButton
-                ? 'inline bg-emerald-100/90 text-emerald-900 font-semibold px-1 rounded mx-0.5'
-                : 'inline bg-emerald-100 text-emerald-900 font-serif font-medium px-1.5 py-0.5 rounded mx-0.5'
+                ? 'inline bg-emerald-200/90 text-emerald-950 font-mono font-semibold px-1 rounded-[2px]'
+                : 'inline bg-emerald-100 text-emerald-900 font-mono font-medium px-1 rounded-[2px]'
             }
           >
             {resolved}
@@ -397,164 +397,156 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
             onClick={() => handleSelectClue(node.id)}
             style={{ touchAction: 'manipulation' }}
             className={[
-              'inline-flex flex-wrap items-center px-2 py-0.5 mx-0.5 my-0.5 rounded-md font-sans font-semibold text-xs sm:text-sm transition-all align-baseline',
+              'inline items-baseline px-1.5 py-0.5 mx-0.5 rounded-[3px] font-mono text-sm sm:text-[15px] leading-snug text-left transition-all cursor-pointer',
               isActive
-                ? 'bg-amber-100 border-2 border-amber-500 text-stone-950 ring-2 ring-amber-200 shadow-xs'
-                : 'bg-sky-100 hover:bg-sky-200/80 border border-sky-300 text-sky-950',
+                ? 'bg-[#3b5bdb] text-white ring-2 ring-stone-900 ring-offset-1'
+                : 'bg-[#4263eb] hover:bg-[#3b5bdb] text-white',
             ].join(' ')}
           >
+            <span>[</span>
             {renderNodes(node.children, true)}
+            <span>]</span>
           </button>
         );
       }
 
       return (
-        <span key={node.id} className="inline">
-          <span className="text-stone-400 font-serif text-base sm:text-lg select-none">[</span>
+        <span key={node.id} className="inline font-mono text-stone-900 text-sm sm:text-[15px] leading-[2.1]">
+          <span>[</span>
           {renderNodes(node.children, false)}
-          <span className="text-stone-400 font-serif text-base sm:text-lg select-none">]</span>
+          <span>]</span>
         </span>
       );
     });
   };
 
   return (
-    <div className="flex flex-col w-full max-w-md mx-auto select-none px-2 font-sans gap-3">
-      {/* Header row */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="font-serif font-bold text-stone-900 text-base sm:text-lg leading-tight">
-            {puzzle.title}
-          </h3>
+    <div className="flex flex-col w-full max-w-lg mx-auto select-none px-3 py-2 font-mono bg-white rounded-2xl border border-stone-200 shadow-xs gap-4">
+      {/* Top editorial metadata row */}
+      <div className="flex items-center justify-between pt-2 pb-2.5 border-b border-dashed border-stone-300 text-xs tracking-wider text-stone-700">
+        <span className="uppercase font-medium">{puzzle.title}</span>
+        <div className="flex items-center gap-3">
           {innermostClues.length > 0 && (
-            <p className="text-xs text-stone-500 mt-0.5">
-              {innermostClues.length} active clue{innermostClues.length > 1 ? 's' : ''}
-            </p>
+            <span className="text-stone-400">
+              {innermostClues.length} left
+            </span>
           )}
-        </div>
-        <div className="flex items-center gap-1.5 bg-stone-900 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-2xs">
-          <Trophy className="w-3.5 h-3.5 text-amber-300" />
-          <span>{score}</span>
+          <span className="flex items-center gap-1.5 font-semibold text-stone-900">
+            <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
+            <span>{score}</span>
+          </span>
         </div>
       </div>
 
-      {/* Editorial puzzle paragraph card */}
-      <div className="w-full p-5 bg-[#faf8f4] border border-stone-200 rounded-2xl shadow-sm min-h-[130px] flex items-center justify-center text-center">
+      {/* Monospace puzzle body */}
+      <div className="w-full py-1 text-left">
         {isSolved ? (
-          <p className="text-stone-900 font-serif text-base sm:text-lg leading-[2]">
+          <p className="text-stone-900 font-mono text-sm sm:text-[15px] leading-[2.1]">
             {renderResolvedSentence(ast, resolvedMap)}
           </p>
         ) : (
-          <div className="leading-[2.1] text-center">{renderNodes(ast)}</div>
+          <div className="leading-[2.1] text-left break-words">{renderNodes(ast)}</div>
         )}
       </div>
 
-      {/* Sticky Clue & Input Bar */}
+      {/* Answer input area matching Atlantic Bracket City */}
       {!isSolved && (
-        <motion.div
-          key={activeClue?.id ?? 'none'}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full bg-white border border-stone-200 rounded-2xl p-3.5 shadow-sm sticky bottom-0"
-        >
-          {activeClue ? (
-            <>
-              <div className="flex items-center justify-between gap-2 mb-2.5">
-                <p className="text-sm font-semibold text-stone-900 truncate">
-                  {activeClue.prompt}
-                </p>
-                {peekedLetter && (
-                  <span className="shrink-0 text-xs font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">
-                    Starts with {peekedLetter}
-                  </span>
-                )}
-              </div>
+        <div className="w-full pt-2 pb-1 sticky bottom-0 bg-white">
+          <div className="flex items-center justify-between mb-1.5">
+            <label
+              htmlFor="bracket-city-answer"
+              className="text-[11px] uppercase tracking-widest text-stone-500 font-mono"
+            >
+              Answer
+            </label>
+            {peekedLetter && (
+              <span className="text-[11px] font-mono text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
+                Starts with {peekedLetter}
+              </span>
+            )}
+          </div>
 
-              <form onSubmit={handleGuessSubmit} className="flex gap-2 mb-2.5">
-                <motion.input
-                  ref={inputRef}
-                  type="text"
-                  value={inputValue}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Backspace' || e.key === 'Delete') {
-                      setUsedBackspaceOrEdit(true);
-                    }
-                  }}
-                  onChange={(e) => {
-                    if (e.target.value.length < inputValue.length) {
-                      setUsedBackspaceOrEdit(true);
-                    }
-                    setInputValue(e.target.value);
-                  }}
-                  placeholder="Type answer…"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  className={`flex-1 px-3.5 py-2.5 text-sm bg-stone-50 border focus:bg-white rounded-xl text-stone-900 outline-none font-medium transition-colors ${
-                    isShaking
-                      ? 'border-rose-400 focus:border-rose-500'
-                      : 'border-stone-300 focus:border-stone-900'
-                  }`}
-                  animate={isShaking ? { x: [-6, 6, -4, 4, -2, 2, 0] } : {}}
-                  transition={{ duration: 0.4 }}
-                />
-                <button
-                  type="submit"
-                  disabled={!inputValue.trim()}
-                  style={{ touchAction: 'manipulation' }}
-                  className="px-4 py-2.5 bg-stone-900 hover:bg-stone-700 disabled:opacity-35 text-white rounded-xl font-semibold text-xs flex items-center gap-1 transition-colors"
-                >
-                  <span>Enter</span>
-                  <CornerDownLeft className="w-3.5 h-3.5" />
-                </button>
-              </form>
+          <form onSubmit={handleGuessSubmit} className="flex gap-2 mb-2.5">
+            <motion.input
+              id="bracket-city-answer"
+              ref={inputRef}
+              type="text"
+              value={inputValue}
+              onKeyDown={(e) => {
+                if (e.key === 'Backspace' || e.key === 'Delete') {
+                  setUsedBackspaceOrEdit(true);
+                }
+              }}
+              onChange={(e) => {
+                if (e.target.value.length < inputValue.length) {
+                  setUsedBackspaceOrEdit(true);
+                }
+                setInputValue(e.target.value);
+              }}
+              placeholder={activeClue ? '' : 'Select a blue clue'}
+              disabled={!activeClue}
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className={`flex-1 px-3.5 py-2.5 text-sm sm:text-base font-mono bg-white border rounded-md text-stone-900 outline-none transition-colors ${
+                isShaking
+                  ? 'border-rose-500'
+                  : 'border-stone-400 focus:border-stone-900'
+              }`}
+              animate={isShaking ? { x: [-6, 6, -4, 4, -2, 2, 0] } : {}}
+              transition={{ duration: 0.4 }}
+            />
+            <button
+              type="submit"
+              disabled={!activeClue || !inputValue.trim()}
+              style={{ touchAction: 'manipulation' }}
+              className="px-5 py-2.5 bg-[#1f1e1c] hover:bg-stone-800 disabled:opacity-40 text-white rounded-md font-mono text-sm transition-colors shrink-0"
+            >
+              [enter]
+            </button>
+          </form>
 
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={handlePeek}
-                  disabled={Boolean(peekedLetter)}
-                  style={{ touchAction: 'manipulation' }}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 disabled:opacity-45 border border-amber-200 rounded-lg transition-colors"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  <span>{peekedLetter ? `Peeked (${peekedLetter})` : 'Peek (−5)'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleReveal}
-                  style={{ touchAction: 'manipulation' }}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors"
-                >
-                  <EyeOff className="w-3.5 h-3.5" />
-                  <span>Reveal (−{peekedLetter ? 15 : 20})</span>
-                </button>
-              </div>
-            </>
-          ) : (
-            <p className="text-sm text-stone-500 text-center py-2">
-              Tap a blue clue above to begin
-            </p>
-          )}
-        </motion.div>
+          <div className="flex items-center justify-between gap-2 text-xs font-mono">
+            <button
+              type="button"
+              onClick={handlePeek}
+              disabled={!activeClue || Boolean(peekedLetter)}
+              style={{ touchAction: 'manipulation' }}
+              className="flex items-center gap-1.5 px-2.5 py-1 text-stone-600 hover:text-stone-900 disabled:opacity-40 border border-stone-200 rounded transition-colors"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>{peekedLetter ? `Peeked (${peekedLetter})` : 'Peek (−5)'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleReveal}
+              disabled={!activeClue}
+              style={{ touchAction: 'manipulation' }}
+              className="flex items-center gap-1.5 px-2.5 py-1 text-rose-700 hover:text-rose-900 disabled:opacity-40 border border-rose-200 rounded transition-colors"
+            >
+              <EyeOff className="w-3.5 h-3.5" />
+              <span>Reveal (−{peekedLetter ? 15 : 20})</span>
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Completion banner */}
       <AnimatePresence>
         {isSolved && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.94 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center shadow-sm"
+            className="w-full bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center"
           >
-            <p className="text-xs uppercase tracking-widest text-emerald-700 font-bold mb-1">
+            <p className="text-[11px] uppercase tracking-widest text-emerald-700 font-bold mb-1">
               Bracket City Complete
             </p>
-            <p className="text-2xl font-black text-stone-900 mb-1">{rank}</p>
-            <p className="text-sm text-stone-600">
-              Final Score: <strong>{score}</strong> / 100
+            <p className="text-xl font-bold text-stone-900 mb-1">{rank}</p>
+            <p className="text-xs text-stone-600">
+              Score: <strong>{score}</strong> / 100
               {wrongGuesses > 0 && (
-                <span className="ml-2 text-xs text-stone-400">
+                <span className="ml-2 text-stone-400">
                   ({wrongGuesses} wrong guess{wrongGuesses > 1 ? 'es' : ''})
                 </span>
               )}
