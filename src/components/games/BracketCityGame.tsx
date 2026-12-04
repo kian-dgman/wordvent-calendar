@@ -308,14 +308,30 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
 
   const handleGuessSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!activeClue || !inputValue.trim() || isSolved) return;
+    if (!inputValue.trim() || isSolved || innermostClues.length === 0) return;
 
-    const acceptedList = getAcceptedList(activeClue.prompt);
-    if (acceptedList.length > 0 && isFuzzyMatch(inputValue, acceptedList)) {
+    // Match against any active innermost clue (prioritizing the selected one if it matches)
+    const orderedClues = activeClue
+      ? [activeClue, ...innermostClues.filter((c) => c.id !== activeClue.id)]
+      : innermostClues;
+
+    let matchedClue: { id: string; prompt: string } | null = null;
+    let matchedCanonical = '';
+
+    for (const clue of orderedClues) {
+      const acceptedList = getAcceptedList(clue.prompt);
+      if (acceptedList.length > 0 && isFuzzyMatch(inputValue, acceptedList)) {
+        matchedClue = clue;
+        matchedCanonical = acceptedList[0];
+        break;
+      }
+    }
+
+    if (matchedClue) {
       playPop();
-      setResolvedMap((prev) => ({ ...prev, [activeClue.id]: acceptedList[0] }));
+      setResolvedMap((prev) => ({ ...prev, [matchedClue!.id]: matchedCanonical }));
       setInputValue('');
-      showToast(`"${acceptedList[0]}"`);
+      showToast(`"${matchedCanonical}"`);
     } else {
       setIsShaking(true);
       playError();
@@ -483,8 +499,7 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
                 }
                 setInputValue(e.target.value);
               }}
-              placeholder={activeClue ? '' : 'Select a blue clue'}
-              disabled={!activeClue}
+              placeholder="Type any answer…"
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
@@ -498,7 +513,7 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
             />
             <button
               type="submit"
-              disabled={!activeClue || !inputValue.trim()}
+              disabled={!inputValue.trim()}
               style={{ touchAction: 'manipulation' }}
               className="px-5 py-2.5 bg-[#1f1e1c] hover:bg-stone-800 disabled:opacity-40 text-white rounded-md font-mono text-sm transition-colors shrink-0"
             >
