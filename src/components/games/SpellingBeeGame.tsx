@@ -23,6 +23,7 @@ interface SpellingBeeGameProps {
 }
 
 const MAX_INPUT_LENGTH = 20;
+const PASS_SCORE_THRESHOLD = 30;
 
 export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
   puzzle,
@@ -163,7 +164,7 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
     }
 
     const nextRank = getCurrentSpellingBeeRank(nextPoints, maxPoints);
-    const reachedGenius = nextRank.current.thresholdPct >= 0.7;
+    const passedDoor = nextPoints >= Math.min(PASS_SCORE_THRESHOLD, maxPoints);
     const reachedQueenBee = nextPoints >= maxPoints;
 
     if (reachedQueenBee) {
@@ -171,7 +172,7 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
       showToast('Queen Bee! You found every word! 👑');
     }
 
-    if (reachedGenius && !isSolved) {
+    if (passedDoor && !isSolved) {
       setIsSolved(true);
       playSuccess();
       setTimeout(() => {

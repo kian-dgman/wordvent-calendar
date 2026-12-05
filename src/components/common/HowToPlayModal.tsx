@@ -54,7 +54,7 @@ const INSTRUCTIONS: Record<GameType, { title: string; bullets: string[] }> = {
       'Create words using the 7 letters in the honeycomb (press Space to shuffle).',
       'Words must be at least 4 letters long and MUST include the center yellow letter.',
       'Letters can be reused. 4-letter words = 1 pt; 5+ letters = 1 pt per letter; Pangram = +7 bonus!',
-      'Reach Genius (70% of points) to unlock today’s badge — then keep playing for Queen Bee (100%)!',
+      'Reach 30 points to unlock today’s badge — then keep playing to Genius (70%) and Queen Bee (100%)!',
     ],
   },
   strands: {

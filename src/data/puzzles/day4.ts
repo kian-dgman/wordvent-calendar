@@ -3,7 +3,7 @@ import { SpellingBeePuzzle } from '../../types/puzzles';
 export const day4Puzzle: SpellingBeePuzzle = {
   id: 'day-04-spelling-bee',
   centerLetter: 'C',
-  outerLetters: ['A', 'N', 'D', 'I', 'E', 'S'],
+  outerLetters: ['I', 'S', 'A', 'E', 'D', 'N'],
   pangrams: ['CANDIES'],
   validWords: [
     // 4-letter words
