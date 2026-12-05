@@ -23,7 +23,7 @@ interface SpellingBeeGameProps {
 }
 
 const MAX_INPUT_LENGTH = 20;
-const PASS_SCORE_THRESHOLD = 30;
+const PASS_SCORE_THRESHOLD = 40;
 
 export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
   puzzle,
