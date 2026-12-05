@@ -1,12 +1,18 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
+import { RefreshCw, ChevronDown, ChevronUp, X, Crown } from 'lucide-react';
 import { SpellingBeePuzzle } from '../../types/puzzles';
 import { useSoundOrHaptics } from '../../hooks/useSoundOrHaptics';
+import {
+  getMaxSpellingBeePoints,
+  getCurrentSpellingBeeRank,
+  scoreSpellingBeeWord,
+  validateSpellingBeeGuess,
+} from '../../utils/spellingBeeEngine';
 
 interface SpellingBeeGameProps {
   puzzle: SpellingBeePuzzle;
-  onComplete: (stats: { score: number; guessesTaken: number }) => void;
+  onComplete: (stats: { score: number; guessesTaken: number; extraMessage?: string }) => void;
   savedState?: {
     foundWords: string[];
     isSolved: boolean;
@@ -16,18 +22,7 @@ interface SpellingBeeGameProps {
   soundEnabled?: boolean;
 }
 
-// NYT Rank levels
-const RANKS = [
-  { name: 'Beginner', threshold: 0 },
-  { name: 'Good Start', threshold: 0.05 },
-  { name: 'Moving Up', threshold: 0.12 },
-  { name: 'Good', threshold: 0.22 },
-  { name: 'Solid', threshold: 0.35 },
-  { name: 'Nice', threshold: 0.5 },
-  { name: 'Great', threshold: 0.65 },
-  { name: 'Amazing', threshold: 0.78 },
-  { name: 'Genius', threshold: 0.9 },
-];
+const MAX_INPUT_LENGTH = 20;
 
 export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
   puzzle,
@@ -46,10 +41,10 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
   const [isSolved, setIsSolved] = useState<boolean>(savedState?.isSolved || false);
   const [isShaking, setIsShaking] = useState<boolean>(false);
   const [showWordList, setShowWordList] = useState<boolean>(false);
+  const [showRankModal, setShowRankModal] = useState<boolean>(false);
 
   const { playTap, playPop, playSuccess, playError } = useSoundOrHaptics(soundEnabled);
 
-  // Normalize valid words & pangrams
   const validWordsSet = useMemo(() => {
     return new Set(puzzle.validWords.map((w) => w.toUpperCase()));
   }, [puzzle.validWords]);
@@ -58,42 +53,34 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
     return new Set(puzzle.pangrams.map((w) => w.toUpperCase()));
   }, [puzzle.pangrams]);
 
-  // Total possible points
-  const maxPoints = useMemo(() => {
-    let pts = 0;
-    puzzle.validWords.forEach((w) => {
-      const upper = w.toUpperCase();
-      if (upper.length === 4) pts += 1;
-      else pts += upper.length;
-      if (pangramsSet.has(upper)) pts += 7;
-    });
-    return Math.max(pts, 1);
-  }, [puzzle.validWords, pangramsSet]);
+  const outerLettersSet = useMemo(() => {
+    return new Set(outerLetters);
+  }, [outerLetters]);
 
-  // Current points
+  const maxPoints = useMemo(
+    () => getMaxSpellingBeePoints(puzzle.validWords, puzzle.pangrams),
+    [puzzle.validWords, puzzle.pangrams]
+  );
+
   const currentPoints = useMemo(() => {
     let pts = 0;
-    foundWords.forEach((w) => {
-      if (w.length === 4) pts += 1;
-      else pts += w.length;
-      if (pangramsSet.has(w)) pts += 7;
-    });
+    for (const w of foundWords) {
+      pts += scoreSpellingBeeWord(w, pangramsSet);
+    }
     return pts;
   }, [foundWords, pangramsSet]);
 
-  // Current Rank computation
-  const currentRank = useMemo(() => {
-    const ratio = currentPoints / maxPoints;
-    let rankName = RANKS[0].name;
-    for (const r of RANKS) {
-      if (ratio >= r.threshold) {
-        rankName = r.name;
-      }
-    }
-    return rankName;
-  }, [currentPoints, maxPoints]);
+  const rankInfo = useMemo(
+    () => getCurrentSpellingBeeRank(currentPoints, maxPoints),
+    [currentPoints, maxPoints]
+  );
 
-  // Sync to parent
+  // Alphabetized found words (NYT Spelling Bee displays your word list alphabetically)
+  const sortedFoundWords = useMemo(
+    () => [...foundWords].sort((a, b) => a.localeCompare(b)),
+    [foundWords]
+  );
+
   useEffect(() => {
     onSaveState?.({
       foundWords,
@@ -101,86 +88,145 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
     });
   }, [foundWords, isSolved, onSaveState]);
 
-  const handleLetterTap = (letter: string) => {
-    if (isSolved) return;
-    playTap();
-    setCurrentWord((prev) => prev + letter);
-  };
+  const triggerErrorFeedback = useCallback(
+    (msg: string) => {
+      showToast(msg);
+      setIsShaking(true);
+      playError();
+      setTimeout(() => {
+        setIsShaking(false);
+        setCurrentWord('');
+      }, 420);
+    },
+    [playError, showToast]
+  );
 
-  const handleDelete = () => {
+  const handleLetterTap = useCallback(
+    (letter: string) => {
+      if (currentWord.length >= MAX_INPUT_LENGTH) return;
+      playTap();
+      setCurrentWord((prev) => prev + letter.toUpperCase());
+    },
+    [currentWord.length, playTap]
+  );
+
+  const handleDelete = useCallback(() => {
     if (currentWord.length > 0) {
       playTap();
       setCurrentWord((prev) => prev.slice(0, -1));
     }
-  };
+  }, [currentWord.length, playTap]);
 
-  const handleShuffle = () => {
+  const handleShuffle = useCallback(() => {
     playTap();
-    setOuterLetters((prev) => [...prev].sort(() => Math.random() - 0.5));
-  };
+    setOuterLetters((prev) => {
+      const next = [...prev];
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return next;
+    });
+  }, [playTap]);
 
   const handleSubmit = useCallback(() => {
-    if (isSolved || !currentWord) return;
-    const word = currentWord.toUpperCase();
+    if (!currentWord) return;
 
-    if (word.length < 4) {
-      showToast('Too short');
-      setIsShaking(true);
-      playError();
-      setTimeout(() => setIsShaking(false), 500);
+    const result = validateSpellingBeeGuess(
+      currentWord,
+      centerLetter,
+      outerLetters,
+      validWordsSet,
+      pangramsSet,
+      foundWords
+    );
+
+    if (!result.ok) {
+      triggerErrorFeedback(result.error);
       return;
     }
 
-    if (!word.includes(centerLetter)) {
-      showToast('Missing center letter');
-      setIsShaking(true);
-      playError();
-      setTimeout(() => setIsShaking(false), 500);
-      return;
-    }
+    playPop();
+    const nextWords = [...foundWords, result.word];
+    const nextPoints = currentPoints + result.points;
+    setFoundWords(nextWords);
+    setCurrentWord('');
 
-    if (foundWords.includes(word)) {
-      showToast('Already found');
-      setIsShaking(true);
-      playError();
-      setTimeout(() => setIsShaking(false), 500);
-      setCurrentWord('');
-      return;
-    }
-
-    if (validWordsSet.has(word)) {
-      playPop();
-      const nextWords = [...foundWords, word];
-      setFoundWords(nextWords);
-      setCurrentWord('');
-
-      if (pangramsSet.has(word)) {
-        showToast('Pangram! 🌟');
-      } else {
-        const pts = word.length === 4 ? 1 : word.length;
-        showToast(`Nice! +${pts}`);
-      }
-
-      const hasFoundPangram = nextWords.some((w) => pangramsSet.has(w));
-      if ((hasFoundPangram || nextWords.length >= 6) && !isSolved) {
-        setIsSolved(true);
-        playSuccess();
-        setTimeout(() => {
-          onComplete({
-            score: currentPoints + (word.length === 4 ? 1 : word.length),
-            guessesTaken: nextWords.length,
-          });
-        }, 1200);
-      }
+    if (result.isPangram) {
+      showToast(`Pangram! +${result.points} 🌟`);
+    } else if (result.points >= 7) {
+      showToast(`Awesome! +${result.points}`);
+    } else if (result.points >= 5) {
+      showToast(`Nice! +${result.points}`);
     } else {
-      showToast('Not in word list');
-      setIsShaking(true);
-      playError();
-      setTimeout(() => setIsShaking(false), 500);
+      showToast(`Good! +${result.points}`);
     }
-  }, [currentWord, isSolved, centerLetter, foundWords, validWordsSet, pangramsSet, playPop, playError, playSuccess, showToast, currentPoints, onComplete]);
 
-  // Hexagon point generator for SVG
+    const nextRank = getCurrentSpellingBeeRank(nextPoints, maxPoints);
+    const reachedGenius = nextRank.current.thresholdPct >= 0.7;
+    const reachedQueenBee = nextPoints >= maxPoints;
+
+    if (reachedQueenBee) {
+      playSuccess();
+      showToast('Queen Bee! You found every word! 👑');
+    }
+
+    if (reachedGenius && !isSolved) {
+      setIsSolved(true);
+      playSuccess();
+      setTimeout(() => {
+        onComplete({
+          score: nextPoints,
+          guessesTaken: nextWords.length,
+          extraMessage: `Rank: ${nextRank.current.name} (${nextPoints}/${maxPoints} pts)`,
+        });
+      }, 900);
+    }
+  }, [
+    currentWord,
+    centerLetter,
+    outerLetters,
+    validWordsSet,
+    pangramsSet,
+    foundWords,
+    triggerErrorFeedback,
+    playPop,
+    currentPoints,
+    showToast,
+    maxPoints,
+    isSolved,
+    playSuccess,
+    onComplete,
+  ]);
+
+  // Hardware keyboard support: A-Z, Backspace, Enter, Space (shuffle)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (showRankModal) {
+        if (e.key === 'Escape') setShowRankModal(false);
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSubmit();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleDelete();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        handleShuffle();
+      } else if (/^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        handleLetterTap(e.key.toUpperCase());
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showRankModal, handleSubmit, handleDelete, handleShuffle, handleLetterTap]);
+
   const getHexagonPoints = (cx: number, cy: number, r: number) => {
     const points: string[] = [];
     for (let i = 0; i < 6; i++) {
@@ -192,98 +238,164 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
     return points.join(' ');
   };
 
-  // Outer hexagons center coordinates relative to center (150, 150) with R=52
   const hexRadius = 48;
-  const hexSpacing = 82; // Distance from center
+  const hexSpacing = 82;
   const outerCoords = [
-    { x: 150, y: 150 - hexSpacing }, // Top
-    { x: 150 + hexSpacing * 0.866, y: 150 - hexSpacing * 0.5 }, // Top-Right
-    { x: 150 + hexSpacing * 0.866, y: 150 + hexSpacing * 0.5 }, // Bottom-Right
-    { x: 150, y: 150 + hexSpacing }, // Bottom
-    { x: 150 - hexSpacing * 0.866, y: 150 + hexSpacing * 0.5 }, // Bottom-Left
-    { x: 150 - hexSpacing * 0.866, y: 150 - hexSpacing * 0.5 }, // Top-Left
+    { x: 150, y: 150 - hexSpacing },
+    { x: 150 + hexSpacing * 0.866, y: 150 - hexSpacing * 0.5 },
+    { x: 150 + hexSpacing * 0.866, y: 150 + hexSpacing * 0.5 },
+    { x: 150, y: 150 + hexSpacing },
+    { x: 150 - hexSpacing * 0.866, y: 150 + hexSpacing * 0.5 },
+    { x: 150 - hexSpacing * 0.866, y: 150 - hexSpacing * 0.5 },
   ];
 
+  // Progress bar tracks the 9 ranks from Beginner (0) to Genius (8); Queen Bee (9) is 100%
+  const trackDots = rankInfo.all.slice(0, 9);
+  const activeDotIndex = Math.min(rankInfo.index, 8);
+
   return (
-    <div className="flex flex-col items-center w-full max-w-md mx-auto select-none px-2 font-sans">
-      {/* NYT Spelling Bee Rank Bar */}
-      <div className="w-full flex items-center justify-between px-3 mb-2">
-        <div className="flex items-center gap-2">
-          <span className="font-sans font-bold text-xs uppercase bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">
-            {currentRank}
-          </span>
-          <span className="text-xs font-semibold text-stone-700">
-            {currentPoints} / {maxPoints} pts
+    <div className="flex flex-col items-center w-full max-w-md mx-auto select-none px-2 font-sans relative">
+      {/* NYT Rank Progress Bar (tap to open full Rankings) */}
+      <button
+        type="button"
+        onClick={() => setShowRankModal(true)}
+        className="w-full flex items-center justify-between gap-3 px-2 py-1.5 mb-2 rounded-xl hover:bg-stone-100/80 transition-colors text-left"
+        title="View Spelling Bee rankings"
+      >
+        <div className="flex items-center gap-1.5 min-w-[96px]">
+          {rankInfo.index === 9 && <Crown className="w-4 h-4 text-amber-500 shrink-0" />}
+          <span className="font-sans font-bold text-sm text-stone-900 truncate">
+            {rankInfo.current.name}
           </span>
         </div>
 
+        {/* 9-dot NYT progress track */}
+        <div className="flex-1 flex items-center justify-between relative">
+          <div className="absolute inset-x-1 top-1/2 -translate-y-1/2 h-[2px] bg-stone-200 z-0" />
+          <div
+            className="absolute left-1 top-1/2 -translate-y-1/2 h-[2px] bg-[#f7da21] z-0 transition-all duration-300"
+            style={{ width: `${(activeDotIndex / 8) * 96}%` }}
+          />
+          {trackDots.map((step, idx) => {
+            const isCurrent = idx === activeDotIndex;
+            const isReached = idx < activeDotIndex;
+            return (
+              <div
+                key={step.name}
+                className={`relative z-10 flex items-center justify-center transition-all ${
+                  isCurrent
+                    ? 'w-7 h-7 rounded-full bg-[#f7da21] text-stone-900 font-bold text-xs shadow-xs'
+                    : isReached
+                    ? 'w-2.5 h-2.5 rounded-full bg-[#f7da21]'
+                    : idx === 8
+                    ? 'w-3 h-3 rounded-sm bg-stone-300'
+                    : 'w-2.5 h-2.5 rounded-full bg-stone-300'
+                }`}
+              >
+                {isCurrent ? currentPoints : null}
+              </div>
+            );
+          })}
+        </div>
+      </button>
+
+      {/* NYT Collapsible "Your words" Bar */}
+      <div className="w-full mb-2">
         <button
           type="button"
           onClick={() => setShowWordList(!showWordList)}
-          className="text-xs font-semibold text-stone-700 flex items-center gap-1 bg-stone-100 px-2.5 py-1 rounded-full border border-stone-200"
+          className="w-full flex items-center justify-between px-3.5 py-2 bg-white border border-stone-200 rounded-xl text-xs text-stone-700 shadow-2xs hover:bg-stone-50 transition-colors"
         >
-          <span>{foundWords.length} found</span>
-          {showWordList ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          <span className="truncate pr-2">
+            {foundWords.length === 0 ? (
+              <span className="text-stone-400">Your words...</span>
+            ) : showWordList ? (
+              <span className="font-semibold text-stone-900">
+                You have found {foundWords.length} {foundWords.length === 1 ? 'word' : 'words'}
+              </span>
+            ) : (
+              <span className="font-medium text-stone-800">
+                {[...foundWords].reverse().slice(0, 4).join('  ')}
+                {foundWords.length > 4 ? `  +${foundWords.length - 4} more` : ''}
+              </span>
+            )}
+          </span>
+          <span className="flex items-center gap-1 text-stone-500 shrink-0 font-semibold">
+            <span>{foundWords.length}</span>
+            {showWordList ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </span>
         </button>
+
+        <AnimatePresence>
+          {showWordList && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="w-full overflow-hidden mt-1.5"
+            >
+              <div className="p-3 bg-white border border-stone-200 rounded-xl shadow-xs max-h-36 overflow-y-auto flex flex-wrap gap-1.5">
+                {sortedFoundWords.length === 0 ? (
+                  <span className="text-xs text-stone-400 italic">No words found yet</span>
+                ) : (
+                  sortedFoundWords.map((w) => (
+                    <span
+                      key={w}
+                      className={`text-xs px-2 py-0.5 rounded-md ${
+                        pangramsSet.has(w)
+                          ? 'bg-[#f7da21]/40 text-stone-950 border border-[#e5c91e] font-bold'
+                          : 'bg-stone-100 text-stone-800 font-medium'
+                      }`}
+                    >
+                      {w}
+                    </span>
+                  ))
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Dropdown Word List */}
-      <AnimatePresence>
-        {showWordList && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="w-full overflow-hidden mb-3"
-          >
-            <div className="p-3 bg-white border border-stone-200 rounded-xl shadow-xs max-h-32 overflow-y-auto flex flex-wrap gap-1.5">
-              {foundWords.length === 0 ? (
-                <span className="text-xs text-stone-400 italic">No words found yet</span>
-              ) : (
-                foundWords.map((w) => (
-                  <span
-                    key={w}
-                    className={`text-xs px-2 py-0.5 rounded-md font-semibold ${
-                      pangramsSet.has(w)
-                        ? 'bg-amber-100 text-amber-900 border border-amber-300 font-bold'
-                        : 'bg-stone-100 text-stone-800'
-                    }`}
-                  >
-                    {w}
-                  </span>
-                ))
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* NYT Word Display Area */}
-      <div className="h-12 flex items-center justify-center mb-2">
-        <div className={`text-2xl sm:text-3xl font-sans font-bold tracking-widest ${isShaking ? 'animate-shake' : ''}`}>
-          {currentWord.split('').map((char, i) => (
-            <span
-              key={i}
-              className={char === centerLetter ? 'text-[#f7da21]' : 'text-stone-900'}
-            >
-              {char}
-            </span>
-          ))}
+      <div className="h-12 flex items-center justify-center mb-1 w-full overflow-hidden">
+        <div
+          className={`font-sans font-bold tracking-wider flex items-center ${
+            currentWord.length > 12 ? 'text-xl' : 'text-2xl sm:text-3xl'
+          } ${isShaking ? 'animate-shake' : ''}`}
+        >
+          {currentWord.split('').map((char, i) => {
+            const isCenter = char === centerLetter;
+            const isValidOuter = outerLettersSet.has(char);
+            return (
+              <span
+                key={i}
+                className={
+                  isCenter
+                    ? 'text-[#e5b800]'
+                    : isValidOuter
+                    ? 'text-stone-900'
+                    : 'text-stone-300'
+                }
+              >
+                {char}
+              </span>
+            );
+          })}
           <span className="inline-block w-0.5 h-7 bg-[#f7da21] animate-pulse ml-0.5" />
         </div>
       </div>
 
       {/* SVG Geometric Hexagonal Honeycomb */}
-      <div className="relative w-72 h-72 mx-auto mb-3 select-none flex items-center justify-center">
-        <svg viewBox="0 0 300 300" className="w-full h-full filter drop-shadow-xs">
-          {/* Outer Hexagons */}
+      <div className="relative w-68 h-68 sm:w-72 sm:h-72 mx-auto mb-2 select-none flex items-center justify-center">
+        <svg viewBox="0 0 300 300" className="w-full h-full">
           {outerLetters.map((letter, idx) => {
             const coord = outerCoords[idx];
             return (
               <g
                 key={`${letter}-${idx}`}
                 onClick={() => handleLetterTap(letter)}
-                className="cursor-pointer active:opacity-75 transition-opacity"
+                className="cursor-pointer active:opacity-70 transition-opacity"
               >
                 <polygon
                   points={getHexagonPoints(coord.x, coord.y, hexRadius)}
@@ -294,7 +406,7 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
                 />
                 <text
                   x={coord.x}
-                  y={coord.y + 8}
+                  y={coord.y + 9}
                   textAnchor="middle"
                   className="font-sans font-bold text-2xl fill-stone-900 pointer-events-none select-none"
                 >
@@ -307,18 +419,18 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
           {/* Center Required Hexagon (NYT Yellow #f7da21) */}
           <g
             onClick={() => handleLetterTap(centerLetter)}
-            className="cursor-pointer active:opacity-75 transition-opacity"
+            className="cursor-pointer active:opacity-70 transition-opacity"
           >
             <polygon
               points={getHexagonPoints(150, 150, hexRadius)}
               fill="#f7da21"
               stroke="#ffffff"
               strokeWidth="4"
-              className="hover:fill-[#e5c91e] transition-colors"
+              className="hover:fill-[#ecd01c] transition-colors"
             />
             <text
               x={150}
-              y={158}
+              y={159}
               textAnchor="middle"
               className="font-sans font-bold text-2xl fill-stone-900 pointer-events-none select-none"
             >
@@ -334,7 +446,7 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
           type="button"
           onClick={handleDelete}
           disabled={!currentWord}
-          className="flex-1 py-3 px-3 rounded-full border border-stone-400 disabled:border-stone-200 disabled:text-stone-300 text-stone-900 font-sans font-semibold text-xs transition-colors"
+          className="flex-1 py-2.5 px-3 rounded-full border border-stone-300 bg-white hover:bg-stone-50 disabled:border-stone-200 disabled:text-stone-300 text-stone-900 font-sans font-semibold text-xs transition-colors"
         >
           Delete
         </button>
@@ -342,7 +454,8 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
         <button
           type="button"
           onClick={handleShuffle}
-          className="w-12 h-12 rounded-full border border-stone-400 hover:bg-stone-100 flex items-center justify-center text-stone-900 transition-colors"
+          aria-label="Shuffle letters"
+          className="w-11 h-11 rounded-full border border-stone-300 bg-white hover:bg-stone-50 flex items-center justify-center text-stone-900 transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
         </button>
@@ -351,11 +464,70 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
           type="button"
           onClick={handleSubmit}
           disabled={!currentWord}
-          className="flex-1 py-3 px-3 rounded-full border border-stone-400 disabled:border-stone-200 disabled:text-stone-300 text-stone-900 font-sans font-semibold text-xs transition-colors"
+          className="flex-1 py-2.5 px-3 rounded-full border border-stone-300 bg-white hover:bg-stone-50 disabled:border-stone-200 disabled:text-stone-300 text-stone-900 font-sans font-semibold text-xs transition-colors"
         >
           Enter
         </button>
       </div>
+
+      {/* Rankings Modal (NYT Style) */}
+      <AnimatePresence>
+        {showRankModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+            onClick={() => setShowRankModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xs bg-white rounded-2xl p-4 shadow-xl border border-stone-200"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-sans font-bold text-base text-stone-900">Rankings</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowRankModal(false)}
+                  className="p-1 rounded-full hover:bg-stone-100 text-stone-500"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-stone-500 mb-3">
+                {rankInfo.next
+                  ? `${rankInfo.next.points - currentPoints} points to ${rankInfo.next.name}`
+                  : 'You reached Queen Bee!'}
+                {' • '}Genius at {rankInfo.all[8].points} pts
+              </p>
+              <div className="space-y-1.5">
+                {[...rankInfo.all].reverse().map((r) => {
+                  const isActive = r.name === rankInfo.current.name;
+                  const isDone = currentPoints >= r.points;
+                  return (
+                    <div
+                      key={r.name}
+                      className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs ${
+                        isActive
+                          ? 'bg-[#f7da21]/40 font-bold text-stone-950'
+                          : isDone
+                          ? 'text-stone-700 font-medium'
+                          : 'text-stone-400'
+                      }`}
+                    >
+                      <span>{r.name}</span>
+                      <span>{r.points}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

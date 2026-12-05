@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "esbuild tests/bracketCity.test.ts --bundle --platform=node --format=esm --outfile=/tmp/wordvent-tests.mjs && node --test /tmp/wordvent-tests.mjs"
+    "test": "esbuild tests/bracketCity.test.ts --bundle --platform=node --format=esm --outfile=/tmp/wordvent-bc-tests.mjs && esbuild tests/spellingBee.test.ts --bundle --platform=node --format=esm --outfile=/tmp/wordvent-sb-tests.mjs && node --test /tmp/wordvent-bc-tests.mjs /tmp/wordvent-sb-tests.mjs"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.3",

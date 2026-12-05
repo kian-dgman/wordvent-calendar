@@ -30,21 +30,21 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
   },
   {
     day: 4,
-    title: 'Sugar Rush Stratosphere',
-    gameType: 'noillirk',
-    puzzleId: 'day-04-noillirk',
-    cuteBadgeEmoji: '🎈',
-    cuteBadgeName: 'Sky-High Truffle',
-    rewardNote: 'You floated past the clouds on pure candy survey momentum!',
-  },
-  {
-    day: 5,
     title: 'The Sweet Honeycomb',
     gameType: 'spelling-bee',
-    puzzleId: 'day-05-spelling-bee',
+    puzzleId: 'day-04-spelling-bee',
     cuteBadgeEmoji: '🐝',
     cuteBadgeName: 'Sugar Bee Dino',
     rewardNote: 'You buzzed through the honeycomb and discovered the grand CANDIES pangram!',
+  },
+  {
+    day: 5,
+    title: 'Sugar Rush Stratosphere',
+    gameType: 'noillirk',
+    puzzleId: 'day-05-noillirk',
+    cuteBadgeEmoji: '🎈',
+    cuteBadgeName: 'Sky-High Truffle',
+    rewardNote: 'You floated past the clouds on pure candy survey momentum!',
   },
   // Days 6-24
   {

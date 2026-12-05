@@ -51,10 +51,10 @@ const INSTRUCTIONS: Record<GameType, { title: string; bullets: string[] }> = {
   'spelling-bee': {
     title: 'How to Play Spelling Bee',
     bullets: [
-      'Make words using the 7 letters in the honeycomb.',
-      'Every word MUST contain the center letter!',
-      'Words must be at least 4 letters long. Letters can be used more than once.',
-      'Find the Pangram (a word using all 7 letters) for massive bonus points!',
+      'Create words using the 7 letters in the honeycomb (press Space to shuffle).',
+      'Words must be at least 4 letters long and MUST include the center yellow letter.',
+      'Letters can be reused. 4-letter words = 1 pt; 5+ letters = 1 pt per letter; Pangram = +7 bonus!',
+      'Reach Genius (70% of points) to unlock today’s badge — then keep playing for Queen Bee (100%)!',
     ],
   },
   strands: {
