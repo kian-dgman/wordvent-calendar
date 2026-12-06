@@ -428,7 +428,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
                 onChange={(e) => handleInputChange(e.target.value)}
                 placeholder="Type an obscure valid answer..."
                 autoFocus
-                className="flex-1 px-3.5 py-3 text-base sm:text-sm bg-white border-2 border-cream-300 focus:border-cyan-500 rounded-xl text-cocoa-dark outline-none font-medium shadow-xs"
+                className="flex-1 px-3.5 py-3 text-sm bg-white border-2 border-cream-300 focus:border-cyan-500 rounded-xl text-cocoa-dark outline-none font-medium shadow-xs"
               />
               <button
                 type="submit"

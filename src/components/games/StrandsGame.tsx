@@ -448,7 +448,7 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
       <div
         ref={gridRef}
         onPointerMove={handlePointerMoveGrid}
-        className="relative w-full max-w-[324px] sm:max-w-[360px] aspect-[6/8] touch-none select-none mb-3"
+        className="relative w-full max-w-[324px] aspect-[6/8] touch-none select-none mb-3"
       >
         <svg
           viewBox={`0 0 ${COLS * 100} ${ROWS * 100}`}

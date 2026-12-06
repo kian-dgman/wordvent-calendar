@@ -194,7 +194,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
     <AnimatePresence>
       <div className="fixed inset-0 z-40 bg-cream-100 flex flex-col overflow-y-auto">
         {/* Safe area padding wrapper */}
-        <div className="w-full max-w-xl md:max-w-2xl mx-auto flex-1 flex flex-col px-3 sm:px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <div className="w-full max-w-xl mx-auto flex-1 flex flex-col px-3 py-3 pb-8">
           {/* Top Navigation Bar */}
           <header className="flex items-center justify-between py-2 border-b border-cream-300 mb-3">
             <button
@@ -210,7 +210,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
               <span className="font-display font-bold text-xs uppercase text-frosting-rose tracking-wider block">
                 Day {dayConfig.day}
               </span>
-              <h2 className="font-display font-bold text-sm sm:text-base text-cocoa-dark truncate max-w-[190px] sm:max-w-sm">
+              <h2 className="font-display font-bold text-sm sm:text-base text-cocoa-dark truncate max-w-[180px] sm:max-w-xs">
                 {dayConfig.title}
               </h2>
             </div>
@@ -219,7 +219,6 @@ export const DoorModal: React.FC<DoorModalProps> = ({
               <button
                 type="button"
                 onClick={onToggleSound}
-                aria-label={calendarState.soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
                 className="p-2 bg-white hover:bg-cream-200 border border-cream-300 rounded-xl text-cocoa-dark shadow-xs transition-colors"
               >
                 {calendarState.soundEnabled ? (
@@ -232,7 +231,6 @@ export const DoorModal: React.FC<DoorModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowHowToPlay(true)}
-                aria-label="How to play"
                 className="p-2 bg-white hover:bg-cream-200 border border-cream-300 rounded-xl text-cocoa-dark shadow-xs transition-colors"
               >
                 <HelpCircle className="w-4 h-4 text-honey-amber" />

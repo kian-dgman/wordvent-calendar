@@ -47,7 +47,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   };
 
   return (
-    <div className="w-full max-w-xl md:max-w-3xl mx-auto px-3 sm:px-5 py-3 flex flex-col items-center relative z-10">
+    <div className="w-full max-w-xl mx-auto px-4 py-3 flex flex-col items-center relative z-10">
       {/* Top Header / Snowy Dino Banner */}
       <header className="w-full flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
@@ -158,7 +158,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       </div>
 
       {/* 24-Door Grid (Locked doors hide game type!) */}
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 sm:gap-3 w-full pb-[calc(2rem+env(safe-area-inset-bottom))]">
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full pb-8">
         {schedule.map((dayConfig) => (
           <DoorCard
             key={dayConfig.day}

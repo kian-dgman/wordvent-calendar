@@ -38,15 +38,8 @@ export const DoorCard: React.FC<DoorCardProps> = ({
       whileHover={isUnlocked ? { scale: 1.04, y: -2 } : { scale: 0.98 }}
       whileTap={isUnlocked ? { scale: 0.96 } : { scale: 0.95 }}
       onClick={handleClick}
-      aria-label={
-        isCompleted
-          ? `Day ${dayConfig.day}: ${dayConfig.cuteBadgeName}, completed`
-          : isUnlocked
-          ? `Day ${dayConfig.day}: unlocked`
-          : `Day ${dayConfig.day}: locked until December ${dayConfig.day}`
-      }
       className={`
-        relative aspect-square w-full min-w-0 rounded-2xl flex flex-col items-center justify-between p-2 sm:p-2.5
+        relative aspect-square w-full rounded-2xl flex flex-col items-center justify-between p-2.5 sm:p-3
         border-2 transition-all duration-300 select-none overflow-hidden
         ${
           isCompleted
@@ -88,13 +81,13 @@ export const DoorCard: React.FC<DoorCardProps> = ({
       </div>
 
       {/* Center illustration */}
-      <div className="my-auto w-full flex flex-col items-center justify-center min-w-0">
+      <div className="my-auto flex flex-col items-center justify-center">
         {isCompleted ? (
-          <div className="flex flex-col items-center w-full min-w-0">
-            <span className="text-2xl sm:text-3xl leading-none select-none filter drop-shadow-xs">
+          <div className="flex flex-col items-center">
+            <span className="text-2xl sm:text-3xl select-none filter drop-shadow-xs">
               {dayConfig.cuteBadgeEmoji}
             </span>
-            <span className="w-full px-0.5 text-center text-[10px] sm:text-[11px] font-bold text-cocoa-light mt-1 leading-[1.15] line-clamp-2 break-words">
+            <span className="text-[10px] font-bold text-cocoa-light mt-1 truncate max-w-[80px]">
               {dayConfig.cuteBadgeName}
             </span>
           </div>
