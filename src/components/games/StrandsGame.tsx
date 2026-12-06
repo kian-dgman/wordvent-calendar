@@ -59,6 +59,7 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
   const [statusTone, setStatusTone] = useState<'neutral' | 'theme' | 'spangram' | 'error'>('neutral');
   const [isShaking, setIsShaking] = useState(false);
 
+  const gridRef = useRef<HTMLDivElement>(null);
   const dragMovedRef = useRef(false);
   const tappedLastCellRef = useRef(false);
   const onSaveStateRef = useRef(onSaveState);
@@ -248,15 +249,43 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
     }
   };
 
+  const getCellFromPointer = useCallback(
+    (clientX: number, clientY: number, maxRadiusRatio: number): StrandsCoord | null => {
+      const gridEl = gridRef.current;
+      if (!gridEl) return null;
+      const rect = gridEl.getBoundingClientRect();
+      if (
+        clientX < rect.left ||
+        clientX > rect.right ||
+        clientY < rect.top ||
+        clientY > rect.bottom
+      ) {
+        return null;
+      }
+
+      const cellW = rect.width / COLS;
+      const cellH = rect.height / ROWS;
+      const col = Math.min(COLS - 1, Math.max(0, Math.floor((clientX - rect.left) / cellW)));
+      const row = Math.min(ROWS - 1, Math.max(0, Math.floor((clientY - rect.top) / cellH)));
+
+      const cx = rect.left + (col + 0.5) * cellW;
+      const cy = rect.top + (row + 0.5) * cellH;
+      const dist = Math.hypot(clientX - cx, clientY - cy);
+      const maxRadius = Math.min(cellW, cellH) * maxRadiusRatio;
+
+      return dist <= maxRadius ? [row, col] : null;
+    },
+    []
+  );
+
   const handlePointerMoveGrid = (e: React.PointerEvent) => {
     if (!isDragging || isSolved) return;
-    const target = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
-    const cellEl = target?.closest('[data-strands-cell]') as HTMLElement | null;
-    if (!cellEl) return;
+    // Use circular hit radius (0.37 of cell) while dragging so diagonal swipes don't clip orthogonal neighbors
+    const hit = getCellFromPointer(e.clientX, e.clientY, 0.37);
+    if (!hit) return;
 
-    const r = Number(cellEl.dataset.row);
-    const c = Number(cellEl.dataset.col);
-    if (Number.isNaN(r) || Number.isNaN(c) || !canSelectCell(r, c)) return;
+    const [r, c] = hit;
+    if (!canSelectCell(r, c)) return;
 
     const existingIdx = activePath.findIndex(([pr, pc]) => pr === r && pc === c);
     if (existingIdx === activePath.length - 1) return;
@@ -417,8 +446,9 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
 
       {/* 8x6 Letter Grid with SVG Connector Lines */}
       <div
+        ref={gridRef}
         onPointerMove={handlePointerMoveGrid}
-        className="relative w-full max-w-[324px] aspect-[6/8] touch-none select-none mb-3"
+        className="relative w-full max-w-[324px] sm:max-w-[360px] aspect-[6/8] touch-none select-none mb-3"
       >
         <svg
           viewBox={`0 0 ${COLS * 100} ${ROWS * 100}`}

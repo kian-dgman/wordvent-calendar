@@ -48,11 +48,12 @@ export const RewardModal: React.FC<RewardModalProps> = ({
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.85, opacity: 0, y: 20 }}
           transition={{ type: 'spring', damping: 22, stiffness: 280 }}
-          className="bg-cream-50 rounded-3xl max-w-sm w-full p-6 shadow-door border-2 border-cocoa-light relative overflow-hidden text-center"
+          className="bg-cream-50 rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-door border-2 border-cocoa-light relative overflow-y-auto max-h-[90dvh] text-center"
         >
           {/* Close button */}
           <button
             onClick={onClose}
+            aria-label="Close reward modal"
             className="absolute top-4 right-4 p-2 text-cocoa-light/60 hover:text-cocoa-dark hover:bg-cream-200 rounded-full transition-colors"
           >
             <X className="w-5 h-5" />
@@ -74,11 +75,11 @@ export const RewardModal: React.FC<RewardModalProps> = ({
               </h2>
 
               {/* Badge Display */}
-              <div className="relative mx-auto w-24 h-24 mb-3">
+              <div className="relative mx-auto w-28 h-28 mb-3">
                 <div className="absolute inset-0 bg-gradient-to-tr from-honey-light via-frosting-soft to-matcha-light rounded-2xl rotate-6 border border-amber-200/50" />
-                <div className="relative w-full h-full bg-white rounded-2xl border-2 border-honey-base flex flex-col items-center justify-center shadow-cute">
+                <div className="relative w-full h-full bg-white rounded-2xl border-2 border-honey-base flex flex-col items-center justify-center shadow-cute px-1.5">
                   <span className="text-4xl select-none">{dayConfig.cuteBadgeEmoji}</span>
-                  <span className="text-[10px] font-bold text-cocoa-light mt-1 px-1 truncate max-w-full">
+                  <span className="text-[11px] font-bold text-cocoa-light mt-1 leading-tight text-center line-clamp-2 break-words">
                     {dayConfig.cuteBadgeName}
                   </span>
                 </div>

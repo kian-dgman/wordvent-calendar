@@ -366,7 +366,7 @@ export const BracketCityGame: React.FC<BracketCityGameProps> = ({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              className={`flex-1 px-3.5 py-2.5 text-sm sm:text-base font-mono bg-white border rounded-md text-stone-900 outline-none transition-colors ${
+              className={`flex-1 px-3.5 py-2.5 text-base font-mono bg-white border rounded-md text-stone-900 outline-none transition-colors ${
                 isShaking
                   ? 'border-rose-500'
                   : 'border-stone-400 focus:border-stone-900'
