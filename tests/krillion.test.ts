@@ -39,6 +39,12 @@ test('Day 7 is Disney Krillion with 7 rounds, 700 max points, and fuzzy matching
   assert.equal(common.points, 10);
   assert.equal(common.depthMeters, 100);
 
+  // Mainstream icon -> Plankton (10 pts / 100m)
+  const elsa = matchKrillionGuess('Elsa', day7Puzzle.rounds[0].answers);
+  assert.ok(elsa);
+  assert.equal(elsa.tier, 'Plankton');
+  assert.equal(elsa.points, 10);
+
   // Obscure answer -> One in a Krillion (100 pts / 1000m)
   const rare = matchKrillionGuess('eilonwy', day7Puzzle.rounds[0].answers);
   assert.ok(rare);
@@ -50,8 +56,14 @@ test('Day 7 is Disney Krillion with 7 rounds, 700 max points, and fuzzy matching
   const toyStory2 = matchKrillionGuess('Toy Story 2', day7Puzzle.rounds[2].answers);
   assert.ok(toyStory2);
   assert.equal(toyStory2.canonical, 'Toy Story 2');
-  assert.equal(toyStory2.tier, 'Schooler');
+  assert.equal(toyStory2.tier, 'Too Clever');
   assert.equal(matchKrillionGuess('Toy Story 9', day7Puzzle.rounds[2].answers), null);
+
+  // Extinct park ride -> One in a Krillion
+  const limo = matchKrillionGuess('Superstar Limo', day7Puzzle.rounds[5].answers);
+  assert.ok(limo);
+  assert.equal(limo.tier, 'One in a Krillion');
+  assert.equal(limo.points, 100);
 
   assert.equal(matchKrillionGuess('not a disney character', day7Puzzle.rounds[0].answers), null);
 });

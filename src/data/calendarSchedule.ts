@@ -49,7 +49,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
   // Days 6-24
   {
     day: 6,
-    title: 'Borahae, ARMY!',
+    title: 'V',
     gameType: 'strands',
     puzzleId: 'day-06-strands',
     cuteBadgeEmoji: '💜',

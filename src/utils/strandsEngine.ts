@@ -153,6 +153,58 @@ export function areStrandsCellsAdjacent(a: StrandsCoord, b: StrandsCoord): boole
   return (dr > 0 || dc > 0) && dr <= 1 && dc <= 1;
 }
 
+export function doStrandsSegmentsCross(
+  a1: StrandsCoord,
+  a2: StrandsCoord,
+  b1: StrandsCoord,
+  b2: StrandsCoord
+): boolean {
+  const isDiagA = Math.abs(a1[0] - a2[0]) === 1 && Math.abs(a1[1] - a2[1]) === 1;
+  const isDiagB = Math.abs(b1[0] - b2[0]) === 1 && Math.abs(b1[1] - b2[1]) === 1;
+  if (!isDiagA || !isDiagB) return false;
+
+  const sameSquare =
+    Math.min(a1[0], a2[0]) === Math.min(b1[0], b2[0]) &&
+    Math.min(a1[1], a2[1]) === Math.min(b1[1], b2[1]);
+  if (!sameSquare) return false;
+
+  // Opposite diagonals on the same 2x2 square cross iff endpoints don't match
+  const aKey1 = `${a1[0]},${a1[1]}`;
+  const aKey2 = `${a2[0]},${a2[1]}`;
+  const bKey1 = `${b1[0]},${b1[1]}`;
+  const bKey2 = `${b2[0]},${b2[1]}`;
+  return (aKey1 !== bKey1 && aKey1 !== bKey2) || (aKey2 !== bKey1 && aKey2 !== bKey2);
+}
+
+export function canExtendStrandsPath(
+  activePath: StrandsCoord[],
+  nextCell: StrandsCoord,
+  solvedPaths: StrandsCoord[][] = []
+): boolean {
+  if (activePath.length === 0) return true;
+  const last = activePath[activePath.length - 1];
+  if (!areStrandsCellsAdjacent(last, nextCell)) return false;
+  if (activePath.some(([r, c]) => r === nextCell[0] && c === nextCell[1])) return false;
+
+  // Cannot cross own active path
+  for (let i = 0; i < activePath.length - 1; i++) {
+    if (doStrandsSegmentsCross(last, nextCell, activePath[i], activePath[i + 1])) {
+      return false;
+    }
+  }
+
+  // Cannot cross any already-solved word's path
+  for (const sp of solvedPaths) {
+    for (let i = 0; i < sp.length - 1; i++) {
+      if (doStrandsSegmentsCross(last, nextCell, sp[i], sp[i + 1])) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
 export function getWordFromStrandsPath(
   path: StrandsCoord[],
   grid: string[][]
@@ -174,8 +226,15 @@ export function isValidStrandsPath(
     const key = `${r},${c}`;
     if (seen.has(key)) return false;
     seen.add(key);
-    if (i > 0 && !areStrandsCellsAdjacent(path[i - 1], path[i])) {
-      return false;
+    if (i > 0) {
+      if (!areStrandsCellsAdjacent(path[i - 1], path[i])) {
+        return false;
+      }
+      for (let j = 0; j < i - 1; j++) {
+        if (doStrandsSegmentsCross(path[i - 1], path[i], path[j], path[j + 1])) {
+          return false;
+        }
+      }
     }
   }
   return true;

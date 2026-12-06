@@ -4,7 +4,7 @@ import { StrandsPuzzle } from '../../types/puzzles';
 import { useSoundOrHaptics } from '../../hooks/useSoundOrHaptics';
 import {
   StrandsCoord,
-  areStrandsCellsAdjacent,
+  canExtendStrandsPath,
   evaluateStrandsSubmission,
   getWordFromStrandsPath,
 } from '../../utils/strandsEngine';
@@ -81,6 +81,14 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
     isSolved,
     onSaveState,
   ]);
+
+  const solvedPaths = useMemo(
+    () =>
+      puzzle.words
+        .filter((w) => foundThemeWords.includes(w.word.toUpperCase()))
+        .map((w) => w.path),
+    [puzzle.words, foundThemeWords]
+  );
 
   const solvedCellMap = useMemo(() => {
     const map = new Map<string, { word: string; isSpangram: boolean }>();
@@ -233,9 +241,8 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
       return;
     }
 
-    // Tapping an adjacent cell extends the tap path
-    const last = activePath[activePath.length - 1];
-    if (areStrandsCellsAdjacent(last, [r, c])) {
+    // Tapping an adjacent cell extends the tap path (without crossing existing/solved segments)
+    if (canExtendStrandsPath(activePath, [r, c], solvedPaths)) {
       playTap();
       setActivePath((prev) => [...prev, [r, c]]);
     } else {
@@ -264,8 +271,7 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
     }
     if (existingIdx >= 0) return;
 
-    const last = activePath[activePath.length - 1];
-    if (last && areStrandsCellsAdjacent(last, [r, c])) {
+    if (activePath.length > 0 && canExtendStrandsPath(activePath, [r, c], solvedPaths)) {
       dragMovedRef.current = true;
       playTap();
       setActivePath((prev) => [...prev, [r, c]]);
