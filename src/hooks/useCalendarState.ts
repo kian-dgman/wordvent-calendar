@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { StoredCalendarState, DayCompletionRecord } from '../types/puzzles';
+import { isDayImplemented } from '../data/puzzles';
 
 const STORAGE_KEY = 'advent_calendar_state_v1';
 const TEST_MODE_KEY = 'advent_test_mode_active';
@@ -67,9 +68,9 @@ export function useCalendarState() {
 
   // Determine if a door is unlocked
   const isUnlocked = useCallback((day: number): boolean => {
-    // In test mode: implemented days (Days 1-7) are unlocked for testing!
+    // In test mode: all implemented days are unlocked for testing!
     if (testMode || queryParams.preview) {
-      return day <= 7;
+      return isDayImplemented(day);
     }
 
     if (queryParams.simulatedDay !== null) {

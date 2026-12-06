@@ -34,7 +34,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'spelling-bee',
     puzzleId: 'day-04-spelling-bee',
     cuteBadgeEmoji: '🐝',
-    cuteBadgeName: 'Sugar Bee Dino',
+    cuteBadgeName: 'Sugar Bee',
     rewardNote: 'You buzzed through the honeycomb and discovered the grand CANDIES pangram!',
   },
   {
@@ -43,7 +43,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'noillirk',
     puzzleId: 'day-05-noillirk',
     cuteBadgeEmoji: '🎤',
-    cuteBadgeName: 'Wildcat Dino',
+    cuteBadgeName: 'Wildcat',
     rewardNote: "What team? Wildcats! You soared to the stratosphere on pure East High spirit!",
   },
   // Days 6-24
@@ -53,7 +53,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'strands',
     puzzleId: 'day-06-strands',
     cuteBadgeEmoji: '💜',
-    cuteBadgeName: 'Borahae Dino',
+    cuteBadgeName: 'Borahae',
     rewardNote: 'Smooth like Butter! You uncovered every BTS word and the BANGTAN spangram!',
   },
   {
@@ -62,7 +62,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'krillion',
     puzzleId: 'day-07-krillion',
     cuteBadgeEmoji: '🧜‍♀️',
-    cuteBadgeName: 'Mariana Mermaid Dino',
+    cuteBadgeName: 'Mariana Mermaid',
     rewardNote: 'One in a Krillion! You dove past Atlantica all the way to the Mariana Trench!',
   },
   {
@@ -80,7 +80,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'contexto',
     puzzleId: 'day-09-contexto',
     cuteBadgeEmoji: '🧁',
-    cuteBadgeName: 'Frosted Cupcake Dino',
+    cuteBadgeName: 'Frosted Cupcake',
     rewardNote: 'Zeroing in on semantic warmth like a tracking jutsu!',
   },
   {
@@ -89,7 +89,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'rabbithole',
     puzzleId: 'day-10-rabbithole',
     cuteBadgeEmoji: '🕳️',
-    cuteBadgeName: 'Curious Dino Macaron',
+    cuteBadgeName: 'Curious Macaron',
     rewardNote: 'Every step led deeper down the rabbit hole to victory!',
   },
   {
@@ -134,7 +134,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'noillirk',
     puzzleId: 'day-15-noillirk',
     cuteBadgeEmoji: '☁️',
-    cuteBadgeName: 'Nimbus Cloud Dino',
+    cuteBadgeName: 'Nimbus Cloud',
     rewardNote: 'Floating high above the Sears Tower!',
   },
   {
@@ -143,7 +143,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'contexto',
     puzzleId: 'day-16-contexto',
     cuteBadgeEmoji: '🍫',
-    cuteBadgeName: 'Cocoa Dino Truffle',
+    cuteBadgeName: 'Cocoa Truffle',
     rewardNote: 'Semantic warmth reached molten lava levels!',
   },
   {
@@ -152,7 +152,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'minute-cryptic',
     puzzleId: 'day-17-minute-cryptic',
     cuteBadgeEmoji: '🗝️',
-    cuteBadgeName: 'Golden Dino Key',
+    cuteBadgeName: 'Golden Key',
     rewardNote: 'The door to the secret chamber swings open!',
   },
   {
@@ -161,7 +161,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'krillion',
     puzzleId: 'day-18-krillion',
     cuteBadgeEmoji: '🤿',
-    cuteBadgeName: 'Submarine Pearl Dino',
+    cuteBadgeName: 'Submarine Pearl',
     rewardNote: 'You found the rare treasure at 10,000 meters!',
   },
   {
@@ -179,7 +179,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'strands',
     puzzleId: 'day-20-strands',
     cuteBadgeEmoji: '🧶',
-    cuteBadgeName: 'Cozy Yarn Ball Dino',
+    cuteBadgeName: 'Cozy Yarn Ball',
     rewardNote: 'Every thread woven to perfection!',
   },
   {
@@ -197,7 +197,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'wordle',
     puzzleId: 'day-22-wordle',
     cuteBadgeEmoji: '🔥',
-    cuteBadgeName: 'Will of Fire Dino',
+    cuteBadgeName: 'Will of Fire',
     rewardNote: 'The flame of wisdom burns bright!',
   },
   {
@@ -206,7 +206,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'spelling-bee',
     puzzleId: 'day-23-spelling-bee',
     cuteBadgeEmoji: '👑',
-    cuteBadgeName: 'Sugar Tiara Dino',
+    cuteBadgeName: 'Sugar Tiara',
     rewardNote: 'Royalty crowned in the honeycomb hall!',
   },
   {
@@ -215,7 +215,7 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
     gameType: 'bracket-city',
     puzzleId: 'day-24-bracket-city',
     cuteBadgeEmoji: '🎁',
-    cuteBadgeName: 'Grand Christmas Dino Star',
+    cuteBadgeName: 'Grand Christmas Star',
     rewardNote: 'Merry Christmas! You and the dinos solved every secret in the 24-day advent calendar!',
   },
 ];

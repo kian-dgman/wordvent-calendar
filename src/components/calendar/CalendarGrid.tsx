@@ -4,6 +4,7 @@ import { CalendarDayConfig, StoredCalendarState } from '../../types/puzzles';
 import { DoorCard } from './DoorCard';
 import { UnlockCountdown } from './UnlockCountdown';
 import { CuteDino } from '../common/CuteDino';
+import { isDayImplemented } from '../../data/puzzles';
 
 interface CalendarGridProps {
   schedule: CalendarDayConfig[];
@@ -38,7 +39,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   const completedCount = Object.keys(calendarState.completedDays).length;
 
   const handleLockedClick = (day: number) => {
-    if (testMode && day > 7) {
+    if (testMode && !isDayImplemented(day)) {
       showToast(`🚧 Day ${day} engine is in progress for Sprint 2!`);
     } else {
       showToast(`❄️ Door ${day} opens on Dec ${day}! Stay cozy with the dinos.`);
@@ -164,7 +165,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
             dayConfig={dayConfig}
             isUnlocked={isUnlocked(dayConfig.day)}
             isCompleted={Boolean(calendarState.completedDays[dayConfig.day])}
-            isImplemented={dayConfig.day <= 5}
+            isImplemented={isDayImplemented(dayConfig.day)}
             testMode={testMode}
             onOpen={onOpenDoor}
             onLockedClick={handleLockedClick}

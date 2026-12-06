@@ -6,6 +6,12 @@ import { day5Puzzle } from './day5';
 import { day6Puzzle } from './day6';
 import { day7Puzzle } from './day7';
 
+export const IMPLEMENTED_MAX_DAY = 7;
+
+export function isDayImplemented(day: number): boolean {
+  return day >= 1 && day <= IMPLEMENTED_MAX_DAY;
+}
+
 export function getPuzzleForDay(day: number): any {
   switch (day) {
     case 1:
