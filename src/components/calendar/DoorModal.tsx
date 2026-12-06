@@ -8,6 +8,8 @@ import { ConnectionsGame } from '../games/ConnectionsGame';
 import { BracketCityGame } from '../games/BracketCityGame';
 import { NoillirkGame } from '../games/NoillirkGame';
 import { SpellingBeeGame } from '../games/SpellingBeeGame';
+import { StrandsGame } from '../games/StrandsGame';
+import { KrillionGame } from '../games/KrillionGame';
 import { HowToPlayModal } from '../common/HowToPlayModal';
 import { RewardModal } from '../common/RewardModal';
 
@@ -122,6 +124,28 @@ export const DoorModal: React.FC<DoorModalProps> = ({
       case 'spelling-bee':
         return (
           <SpellingBeeGame
+            puzzle={puzzleData}
+            onComplete={handleGameComplete}
+            savedState={savedState}
+            onSaveState={(state) => onSaveProgress(dayConfig.day, state)}
+            showToast={showToast}
+            soundEnabled={calendarState.soundEnabled}
+          />
+        );
+      case 'strands':
+        return (
+          <StrandsGame
+            puzzle={puzzleData}
+            onComplete={handleGameComplete}
+            savedState={savedState}
+            onSaveState={(state) => onSaveProgress(dayConfig.day, state)}
+            showToast={showToast}
+            soundEnabled={calendarState.soundEnabled}
+          />
+        );
+      case 'krillion':
+        return (
+          <KrillionGame
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}

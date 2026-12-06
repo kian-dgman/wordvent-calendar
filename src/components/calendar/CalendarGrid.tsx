@@ -38,7 +38,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   const completedCount = Object.keys(calendarState.completedDays).length;
 
   const handleLockedClick = (day: number) => {
-    if (testMode && day > 5) {
+    if (testMode && day > 7) {
       showToast(`🚧 Day ${day} engine is in progress for Sprint 2!`);
     } else {
       showToast(`❄️ Door ${day} opens on Dec ${day}! Stay cozy with the dinos.`);

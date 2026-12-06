@@ -42,10 +42,10 @@ const INSTRUCTIONS: Record<GameType, { title: string; bullets: string[] }> = {
   noillirk: {
     title: 'How to Play Noillirk',
     bullets: [
-      'Reverse Krillion! Guess the MOST POPULAR survey answers.',
-      'Top answers give you the highest altitude meters.',
-      'Try to float as high into the sky as possible before time runs out!',
-      'Quick typing and broad thinking will get you to the clouds.',
+      'Play 7 rounds! In each round, guess the #1 most popular crowd answer.',
+      'You get a 3-second reading buffer, then 25 seconds on the clock (or toggle Relaxed mode).',
+      '#1 = 100 pts (Sky High), #2 = 64 pts (Jet Stream), #3 = 32 pts (Cloud Nine), down to 4 pts.',
+      'Think mainstream — the more obvious your answer, the higher your balloon climbs (up to 14 km)!',
     ],
   },
   'spelling-bee': {
@@ -60,10 +60,10 @@ const INSTRUCTIONS: Record<GameType, { title: string; bullets: string[] }> = {
   strands: {
     title: 'How to Play Strands',
     bullets: [
-      'Find hidden theme words by dragging across adjacent letters.',
-      'Letters can connect horizontally, vertically, or diagonally.',
-      'Find the Spangram that touches two opposite sides of the board!',
-      'Every single letter on the grid will be used exactly once.',
+      'Find theme words (4+ letters) by dragging or tapping adjacent letters in any direction.',
+      'Theme words turn blue and stay highlighted; every letter on the 6×8 board belongs to a word.',
+      'Find the Spangram (yellow) — it describes the theme and touches two opposite sides of the board!',
+      'Non-theme 4+ letter words fill the Hint meter (3 words = 1 Hint).',
     ],
   },
   contexto: {
@@ -87,10 +87,10 @@ const INSTRUCTIONS: Record<GameType, { title: string; bullets: string[] }> = {
   krillion: {
     title: 'How to Play Krillion',
     bullets: [
-      'Dive into the deep ocean by guessing valid items in the category.',
-      'Common answers keep you near the surface.',
-      'Rarer, deeper answers plunge your submarine down toward the Mariana Trench (11,000m)!',
-      'Reach the target depth in your allotted guesses.',
+      'Dive through 7 rounds! In each round, name a valid but RARE answer.',
+      'You get a 3-second reading buffer, then 25 seconds on the clock (or toggle Relaxed mode).',
+      'Tiers: Plankton (10) → Too Clever (15) → Schooler (30) → Rare (60) → Deep Cut (85) → One in a Krillion (100)!',
+      'Every point sinks 10m deeper — reach 7,000m in the Mariana Trench!',
     ],
   },
   rabbithole: {

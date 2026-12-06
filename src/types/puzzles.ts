@@ -107,34 +107,51 @@ export interface RabbitHolePuzzle {
   steps: RabbitHoleStep[]; // 5 to 7 linked trivia steps
 }
 
-// 9. KRILLION (Guess valid category items; rarer answers dive deeper)
+// 9. KRILLION (7-round reverse trivia: rarer valid answers dive deeper toward 7,000m)
+export type KrillionTier =
+  | 'Plankton'
+  | 'Too Clever'
+  | 'Schooler'
+  | 'Rare'
+  | 'Deep Cut'
+  | 'One in a Krillion';
+
 export interface KrillionAnswer {
   canonical: string;
   aliases: string[];
-  depthMeters: number; // e.g., 50m (common) down to 11,000m (Mariana Trench rare)
-  rarityLabel: 'Surface' | 'Twilight' | 'Midnight' | 'Abyssal' | 'Hadal';
+  tier: KrillionTier;
+  points: 10 | 15 | 30 | 60 | 85 | 100;
+  depthMeters: number; // points * 10 (100m down to 1,000m per round -> 7,000m max)
+}
+export interface KrillionRound {
+  prompt: string;
+  answers: KrillionAnswer[];
 }
 export interface KrillionPuzzle {
   id: string;
-  prompt: string;
-  maxGuesses: number;
-  targetTotalDepth: number;
-  answers: KrillionAnswer[];
+  timeLimitSeconds: number; // Default 25s
+  readingBufferSeconds?: number; // Default 3s
+  rounds: KrillionRound[];
 }
 
-// 10. NOILLIRK (Reverse Krillion: guess the MOST COMMON survey answers to float highest)
+// 10. NOILLIRK (Reverse Krillion: 7-round crowd-consensus climb)
 export interface NoillirkAnswer {
   canonical: string;
   aliases: string[];
   rank: number; // 1 = #1 most popular survey answer
-  altitudeMeters: number; // Highest score for rank 1
+  points: number; // 100, 64, 32, 16, 8, 4
+  altitudeMeters: number; // 2000m down to 80m
+  percent?: number; // Crowd consensus percentage
+}
+export interface NoillirkRound {
+  prompt: string;
+  answers: NoillirkAnswer[];
 }
 export interface NoillirkPuzzle {
   id: string;
-  prompt: string;
-  timeLimitSeconds: number; // Default 25s (with optional relaxed toggle)
-  maxGuesses: number;
-  answers: NoillirkAnswer[];
+  timeLimitSeconds: number; // Default 25s
+  readingBufferSeconds?: number; // Default 3s
+  rounds: NoillirkRound[];
 }
 
 // Calendar Completion and Storage State

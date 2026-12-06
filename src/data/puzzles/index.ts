@@ -3,6 +3,8 @@ import { day2Puzzle } from './day2';
 import { day3Puzzle } from './day3';
 import { day4Puzzle } from './day4';
 import { day5Puzzle } from './day5';
+import { day6Puzzle } from './day6';
+import { day7Puzzle } from './day7';
 
 export function getPuzzleForDay(day: number): any {
   switch (day) {
@@ -16,6 +18,10 @@ export function getPuzzleForDay(day: number): any {
       return day4Puzzle;
     case 5:
       return day5Puzzle;
+    case 6:
+      return day6Puzzle;
+    case 7:
+      return day7Puzzle;
     default:
       // For days 6-24 prior to full rollout, return sample wordle or prompt
       return {

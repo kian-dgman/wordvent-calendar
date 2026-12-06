@@ -67,9 +67,9 @@ export function useCalendarState() {
 
   // Determine if a door is unlocked
   const isUnlocked = useCallback((day: number): boolean => {
-    // In test mode: only implemented days (Days 1-5) are unlocked for testing!
+    // In test mode: implemented days (Days 1-7) are unlocked for testing!
     if (testMode || queryParams.preview) {
-      return day <= 5;
+      return day <= 7;
     }
 
     if (queryParams.simulatedDay !== null) {
