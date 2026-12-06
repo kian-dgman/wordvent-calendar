@@ -43,13 +43,15 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
   const [foundNonThemeWords, setFoundNonThemeWords] = useState<string[]>(
     savedState?.foundNonThemeWords || []
   );
-  const [hintProgress, setHintProgress] = useState<number>(savedState?.hintProgress ?? 0);
   const [hintsUsed, setHintsUsed] = useState<number>(savedState?.hintsUsed ?? 0);
   const [activeHintWord, setActiveHintWord] = useState<string | null>(
     savedState?.activeHintWord ?? null
   );
   const [hintStage, setHintStage] = useState<1 | 2>(savedState?.hintStage ?? 1);
   const [isSolved, setIsSolved] = useState<boolean>(savedState?.isSolved || false);
+
+  const hintProgress = Math.max(0, foundNonThemeWords.length - hintsUsed * 3);
+  const meterFillCount = Math.min(3, hintProgress);
 
   const [activePath, setActivePath] = useState<StrandsCoord[]>([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -59,13 +61,15 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
 
   const dragMovedRef = useRef(false);
   const tappedLastCellRef = useRef(false);
+  const onSaveStateRef = useRef(onSaveState);
+  onSaveStateRef.current = onSaveState;
   const { playTap, playPop, playSuccess, playError } = useSoundOrHaptics(soundEnabled);
 
   useEffect(() => {
-    onSaveState?.({
+    onSaveStateRef.current?.({
       foundThemeWords,
       foundNonThemeWords,
-      hintProgress,
+      hintProgress: meterFillCount,
       hintsUsed,
       activeHintWord,
       hintStage,
@@ -74,12 +78,11 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
   }, [
     foundThemeWords,
     foundNonThemeWords,
-    hintProgress,
+    meterFillCount,
     hintsUsed,
     activeHintWord,
     hintStage,
     isSolved,
-    onSaveState,
   ]);
 
   const solvedPaths = useMemo(
@@ -165,17 +168,13 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
 
       if (result.kind === 'non-theme') {
         playTap();
-        setFoundNonThemeWords((prev) => [...prev, result.word]);
-        // Allow earning next hint unless stage-2 double hint is already active
-        const canEarnHint = !(activeHintWord && hintStage === 2);
-        if (hintProgress < 3 && canEarnHint) {
-          const nextProg = Math.min(3, hintProgress + 1);
-          setHintProgress(nextProg);
-          setStatusText(
-            nextProg === 3 ? `${result.word} • Hint ready!` : `${result.word} (${nextProg}/3 to Hint)`
-          );
+        const nextNonTheme = [...foundNonThemeWords, result.word];
+        setFoundNonThemeWords(nextNonTheme);
+        const nextProgress = Math.max(0, nextNonTheme.length - hintsUsed * 3);
+        if (nextProgress === 3) {
+          setStatusText(`${result.word} • Hint ready!`);
         } else {
-          setStatusText(`${result.word} (bonus word)`);
+          setStatusText(result.word);
         }
         setStatusTone('neutral');
         setActivePath([]);
@@ -198,12 +197,10 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
       foundNonThemeWords,
       playPop,
       activeHintWord,
-      hintStage,
       playSuccess,
       hintsUsed,
       onComplete,
       playTap,
-      hintProgress,
       playError,
     ]
   );
@@ -320,7 +317,6 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
     if (activeHintWord && hintStage === 1) {
       playTap();
       setHintStage(2);
-      setHintProgress(0);
       setHintsUsed((prev) => prev + 1);
       showToast('Double Hint! Follow the dashed line from the ringed start letter.');
       return;
@@ -340,7 +336,6 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
     playTap();
     setActiveHintWord(target.word.toUpperCase());
     setHintStage(1);
-    setHintProgress(0);
     setHintsUsed((prev) => prev + 1);
     showToast(`Hint activated (${target.word.length} letters)! Trace the dashed tiles.`);
   };
@@ -500,7 +495,7 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
           {!hintButtonReady && (
             <span
               className="absolute inset-y-0 left-0 bg-sky-100 transition-all duration-300 z-0"
-              style={{ width: `${(hintProgress / 3) * 100}%` }}
+              style={{ width: `${(meterFillCount / 3) * 100}%` }}
             />
           )}
           <Lightbulb className="w-3.5 h-3.5 relative z-10" />
@@ -509,20 +504,13 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
               ? activeHintWord && hintStage === 1
                 ? 'Hint Path'
                 : 'Hint'
-              : `Hint (${hintProgress}/3)`}
+              : `Hint (${meterFillCount}/3)`}
           </span>
         </button>
 
         <div className="text-xs font-semibold text-stone-700 text-right">
-          <div>
-            <span className="font-bold text-stone-900">{foundThemeWords.length}</span> of{' '}
-            <span className="font-bold text-stone-900">{puzzle.words.length}</span> theme words
-          </div>
-          {foundNonThemeWords.length > 0 && (
-            <div className="text-[10px] text-stone-400">
-              {foundNonThemeWords.length} bonus {foundNonThemeWords.length === 1 ? 'word' : 'words'} found
-            </div>
-          )}
+          <span className="font-bold text-stone-900">{foundThemeWords.length}</span> of{' '}
+          <span className="font-bold text-stone-900">{puzzle.words.length}</span> theme words
         </div>
       </div>
     </div>

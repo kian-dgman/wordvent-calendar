@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RefreshCw, ChevronDown, ChevronUp, X, Crown } from 'lucide-react';
 import { SpellingBeePuzzle } from '../../types/puzzles';
@@ -82,12 +82,15 @@ export const SpellingBeeGame: React.FC<SpellingBeeGameProps> = ({
     [foundWords]
   );
 
+  const onSaveStateRef = useRef(onSaveState);
+  onSaveStateRef.current = onSaveState;
+
   useEffect(() => {
-    onSaveState?.({
+    onSaveStateRef.current?.({
       foundWords,
       isSolved,
     });
-  }, [foundWords, isSolved, onSaveState]);
+  }, [foundWords, isSolved]);
 
   const triggerErrorFeedback = useCallback(
     (msg: string) => {

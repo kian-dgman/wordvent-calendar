@@ -65,6 +65,8 @@ export const NoillirkGame: React.FC<NoillirkGameProps> = ({
   inputValueRef.current = inputValue;
   const bufferRef = useRef(bufferRemaining);
   bufferRef.current = bufferRemaining;
+  const onSaveStateRef = useRef(onSaveState);
+  onSaveStateRef.current = onSaveState;
   const { playTap, playPop, playSuccess, playError } = useSoundOrHaptics(soundEnabled);
 
   const currentRound = puzzle.rounds[roundIndex];
@@ -81,12 +83,12 @@ export const NoillirkGame: React.FC<NoillirkGameProps> = ({
 
   // Sync progress to parent
   useEffect(() => {
-    onSaveState?.({
+    onSaveStateRef.current?.({
       roundIndex,
       results,
       isSolved: isGameOver,
     });
-  }, [roundIndex, results, isGameOver, onSaveState]);
+  }, [roundIndex, results, isGameOver]);
 
   const lockRoundOutcome = useCallback(
     (record: NoillirkRoundRecord) => {

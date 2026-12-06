@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { ArrowLeft, HelpCircle, Volume2, VolumeX, Sparkles } from 'lucide-react';
 import { CalendarDayConfig, StoredCalendarState, DayCompletionRecord } from '../../types/puzzles';
@@ -44,25 +44,40 @@ export const DoorModal: React.FC<DoorModalProps> = ({
     extraMessage?: string;
   }>({});
 
+  const activeDayNumber = dayConfig?.day ?? null;
+  const activeBadgeName = dayConfig?.cuteBadgeName;
+
+  const handleSaveState = useCallback(
+    (state: any) => {
+      if (activeDayNumber !== null) {
+        onSaveProgress(activeDayNumber, state);
+      }
+    },
+    [activeDayNumber, onSaveProgress]
+  );
+
+  const handleGameComplete = useCallback(
+    (stats: {
+      won?: boolean;
+      guessesTaken?: number;
+      score?: number;
+      extraMessage?: string;
+    }) => {
+      const isWin = stats.won !== false;
+      setLastStats(stats);
+      if (isWin && activeDayNumber !== null) {
+        onCompleteDay(activeDayNumber, stats, activeBadgeName);
+      }
+      setShowReward(true);
+    },
+    [activeDayNumber, activeBadgeName, onCompleteDay]
+  );
+
   if (!dayConfig) return null;
 
   const puzzleData = getPuzzleForDay(dayConfig.day);
   const savedState = calendarState.inProgress[dayConfig.day];
   const isAlreadyCompleted = Boolean(calendarState.completedDays[dayConfig.day]);
-
-  const handleGameComplete = (stats: {
-    won?: boolean;
-    guessesTaken?: number;
-    score?: number;
-    extraMessage?: string;
-  }) => {
-    const isWin = stats.won !== false;
-    setLastStats(stats);
-    if (isWin) {
-      onCompleteDay(dayConfig.day, stats, dayConfig.cuteBadgeName);
-    }
-    setShowReward(true);
-  };
 
   const handleRetry = () => {
     setShowReward(false);
@@ -80,7 +95,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
-            onSaveState={(state) => onSaveProgress(dayConfig.day, state)}
+            onSaveState={handleSaveState}
             onRetry={handleRetry}
             showToast={showToast}
             soundEnabled={calendarState.soundEnabled}
@@ -93,7 +108,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
-            onSaveState={(state) => onSaveProgress(dayConfig.day, state)}
+            onSaveState={handleSaveState}
             onRetry={handleRetry}
             showToast={showToast}
             soundEnabled={calendarState.soundEnabled}
@@ -105,7 +120,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
-            onSaveState={(state) => onSaveProgress(dayConfig.day, state)}
+            onSaveState={handleSaveState}
             showToast={showToast}
             soundEnabled={calendarState.soundEnabled}
           />
@@ -116,7 +131,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
-            onSaveState={(state) => onSaveProgress(dayConfig.day, state)}
+            onSaveState={handleSaveState}
             showToast={showToast}
             soundEnabled={calendarState.soundEnabled}
           />
@@ -127,7 +142,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
-            onSaveState={(state) => onSaveProgress(dayConfig.day, state)}
+            onSaveState={handleSaveState}
             showToast={showToast}
             soundEnabled={calendarState.soundEnabled}
           />
@@ -138,7 +153,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
-            onSaveState={(state) => onSaveProgress(dayConfig.day, state)}
+            onSaveState={handleSaveState}
             showToast={showToast}
             soundEnabled={calendarState.soundEnabled}
           />
@@ -149,7 +164,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
-            onSaveState={(state) => onSaveProgress(dayConfig.day, state)}
+            onSaveState={handleSaveState}
             showToast={showToast}
             soundEnabled={calendarState.soundEnabled}
           />
