@@ -1,4 +1,5 @@
 import { StrandsPuzzle, StrandsWord } from '../types/puzzles';
+import { WORDLE_DICTIONARY } from '../data/wordleDictionary';
 
 export type StrandsCoord = [number, number];
 
@@ -141,6 +142,9 @@ const COMMON_NON_THEME_WORDS = new Set([
   'MYRRH', 'NERVE', 'NYMPH', 'PANSY', 'PANTY', 'PARRY', 'PENNY', 'PERKY', 'PERRY',
   'PETAL', 'PETRI', 'PINEY', 'PINKY', 'PINTY', 'PRIDE', 'PRIMA', 'PRIME', 'PRINT',
   'PRISM', 'PRUDE', 'PRUNE', 'PURGE', 'PURSE', 'RABID', 'RADAR', 'RADII', 'RADIO',
+  'BANE', 'BANG', 'BEET', 'BETS', 'GUMS', 'KOOK', 'PULE', 'SANG', 'SUNG', 'TANG',
+  'TUBE', 'TUBS', 'TUGS', 'MUGS', 'BUGS', 'RUGS', 'BEAD', 'BEAM', 'BEAT', 'DEAD',
+  'HEAD', 'LEAD', 'MEAD', 'MEAT', 'NEAT', 'READ', 'SEAM', 'SEAT', 'TEAM', 'YAMS',
 ]);
 
 export function areStrandsCellsAdjacent(a: StrandsCoord, b: StrandsCoord): boolean {
@@ -177,6 +181,12 @@ export function isValidStrandsPath(
   return true;
 }
 
+export function sameStrandsCellSet(a: StrandsCoord[], b: StrandsCoord[]): boolean {
+  if (a.length !== b.length) return false;
+  const setA = new Set(a.map(([r, c]) => `${r},${c}`));
+  return b.every(([r, c]) => setA.has(`${r},${c}`));
+}
+
 export type StrandsSubmissionResult =
   | { kind: 'theme'; wordObj: StrandsWord }
   | { kind: 'non-theme'; word: string }
@@ -198,12 +208,14 @@ export function evaluateStrandsSubmission(
     return { kind: 'error', message: 'Already found' };
   }
 
-  const matchedTheme = puzzle.words.find((w) => w.word.toUpperCase() === word);
+  const matchedTheme = puzzle.words.find(
+    (w) => w.word.toUpperCase() === word && sameStrandsCellSet(path, w.path)
+  );
   if (matchedTheme) {
     return { kind: 'theme', wordObj: matchedTheme };
   }
 
-  if (COMMON_NON_THEME_WORDS.has(word)) {
+  if (COMMON_NON_THEME_WORDS.has(word) || WORDLE_DICTIONARY.has(word)) {
     return { kind: 'non-theme', word };
   }
 

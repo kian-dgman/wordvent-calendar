@@ -46,5 +46,12 @@ test('Day 7 is Disney Krillion with 7 rounds, 700 max points, and fuzzy matching
   assert.equal(rare.points, 100);
   assert.equal(rare.depthMeters, 1000);
 
+  // Sequel digits must never cross-match via Levenshtein distance
+  const toyStory2 = matchKrillionGuess('Toy Story 2', day7Puzzle.rounds[2].answers);
+  assert.ok(toyStory2);
+  assert.equal(toyStory2.canonical, 'Toy Story 2');
+  assert.equal(toyStory2.tier, 'Schooler');
+  assert.equal(matchKrillionGuess('Toy Story 9', day7Puzzle.rounds[2].answers), null);
+
   assert.equal(matchKrillionGuess('not a disney character', day7Puzzle.rounds[0].answers), null);
 });

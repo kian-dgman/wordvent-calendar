@@ -64,9 +64,16 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
   const [bufferRemaining, setBufferRemaining] = useState<number>(readingBufferDefault);
   const [secondsRemaining, setSecondsRemaining] = useState<number>(timeLimitDefault);
   const [confirmPass, setConfirmPass] = useState(false);
-  const [roundOutcome, setRoundOutcome] = useState<KrillionRoundRecord | null>(null);
+  const [roundOutcome, setRoundOutcome] = useState<KrillionRoundRecord | null>(() => {
+    const idx = Math.min(savedState?.roundIndex ?? 0, Math.max(0, totalRounds - 1));
+    return savedState?.results?.[idx] ?? null;
+  });
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputValueRef = useRef(inputValue);
+  inputValueRef.current = inputValue;
+  const bufferRef = useRef(bufferRemaining);
+  bufferRef.current = bufferRemaining;
   const { playTap, playPop, playSuccess, playError } = useSoundOrHaptics(soundEnabled);
 
   const currentRound = puzzle.rounds[roundIndex];
@@ -110,7 +117,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
     if (!isTimed || isGameOver || roundOutcome) return;
 
     const interval = window.setInterval(() => {
-      if (bufferRemaining > 0) {
+      if (bufferRef.current > 0) {
         setBufferRemaining((prev) => Math.max(0, prev - 1));
         return;
       }
@@ -118,15 +125,31 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       setSecondsRemaining((prev) => {
         if (prev <= 1) {
           window.clearInterval(interval);
-          playError();
-          showToast("Time's up! 0 pts");
-          lockRoundOutcome({
-            prompt: currentRound.prompt,
-            matched: null,
-            points: 0,
-            depthMeters: 0,
-            status: 'timeout',
-          });
+          // Auto-submit valid text currently typed in the box when timer runs out
+          const pending = inputValueRef.current.trim();
+          const autoMatched = pending ? matchKrillionGuess(pending, currentRound.answers) : null;
+          if (autoMatched) {
+            playPop();
+            const style = getKrillionTierStyle(autoMatched.tier);
+            showToast(`${style.emoji} Auto-locked ${autoMatched.canonical}! +${autoMatched.points} pts`);
+            lockRoundOutcome({
+              prompt: currentRound.prompt,
+              matched: autoMatched,
+              points: autoMatched.points,
+              depthMeters: autoMatched.depthMeters,
+              status: 'matched',
+            });
+          } else {
+            playError();
+            showToast("Time's up! 0 pts");
+            lockRoundOutcome({
+              prompt: currentRound.prompt,
+              matched: null,
+              points: 0,
+              depthMeters: 0,
+              status: 'timeout',
+            });
+          }
           return 0;
         }
         return prev - 1;
@@ -138,9 +161,9 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
     isTimed,
     isGameOver,
     roundOutcome,
-    bufferRemaining,
-    currentRound.prompt,
+    currentRound,
     lockRoundOutcome,
+    playPop,
     playError,
     showToast,
   ]);

@@ -14,6 +14,11 @@ export const day5Puzzle: NoillirkPuzzle = {
         { canonical: 'Start of Something New', aliases: ['something new'], rank: 4, points: 16, altitudeMeters: 320, percent: 10 },
         { canonical: 'Stick to the Status Quo', aliases: ['status quo'], rank: 5, points: 8, altitudeMeters: 160, percent: 6 },
         { canonical: "Get'cha Head in the Game", aliases: ['getcha head in the game', 'head in the game'], rank: 6, points: 4, altitudeMeters: 80, percent: 5 },
+        { canonical: 'Bop to the Top', aliases: ['bop to the top'], rank: 7, points: 4, altitudeMeters: 80 },
+        { canonical: 'Fabulous', aliases: ['fabulous'], rank: 8, points: 4, altitudeMeters: 80 },
+        { canonical: 'You Are the Music in Me', aliases: ['music in me'], rank: 9, points: 4, altitudeMeters: 80 },
+        { canonical: 'Gotta Go My Own Way', aliases: ['go my own way'], rank: 10, points: 4, altitudeMeters: 80 },
+        { canonical: 'What Time Is It', aliases: ['what time is it'], rank: 11, points: 4, altitudeMeters: 80 },
       ],
     },
     {
@@ -25,10 +30,14 @@ export const day5Puzzle: NoillirkPuzzle = {
         { canonical: 'Chad Danforth', aliases: ['chad', 'corbin bleu'], rank: 4, points: 16, altitudeMeters: 320, percent: 8 },
         { canonical: 'Ryan Evans', aliases: ['ryan', 'lucas grabeel'], rank: 5, points: 8, altitudeMeters: 160, percent: 6 },
         { canonical: 'Taylor McKessie', aliases: ['taylor'], rank: 6, points: 4, altitudeMeters: 80, percent: 4 },
+        { canonical: 'Ms. Darbus', aliases: ['darbus', 'miss darbus'], rank: 7, points: 4, altitudeMeters: 80 },
+        { canonical: 'Kelsi Nielsen', aliases: ['kelsi', 'kelsey'], rank: 8, points: 4, altitudeMeters: 80 },
+        { canonical: 'Zeke Baylor', aliases: ['zeke'], rank: 9, points: 4, altitudeMeters: 80 },
+        { canonical: 'Coach Bolton', aliases: ['jack bolton'], rank: 10, points: 4, altitudeMeters: 80 },
       ],
     },
     {
-      prompt: 'School or Team Name in High School Musical',
+      prompt: 'School, Team, or Setting in High School Musical',
       answers: [
         { canonical: 'East High', aliases: ['east high school'], rank: 1, points: 100, altitudeMeters: 2000, percent: 44 },
         { canonical: 'Wildcats', aliases: ['wildcat', 'east high wildcats'], rank: 2, points: 64, altitudeMeters: 1280, percent: 30 },
@@ -69,6 +78,10 @@ export const day5Puzzle: NoillirkPuzzle = {
         { canonical: 'What Time Is It', aliases: ['summertime', 'what time is it'], rank: 4, points: 16, altitudeMeters: 320, percent: 11 },
         { canonical: 'Summer', aliases: ['summer break', 'summer job'], rank: 5, points: 8, altitudeMeters: 160, percent: 7 },
         { canonical: 'Work This Out', aliases: ['kitchen'], rank: 6, points: 4, altitudeMeters: 80, percent: 5 },
+        { canonical: 'Gotta Go My Own Way', aliases: ['go my own way'], rank: 7, points: 4, altitudeMeters: 80 },
+        { canonical: 'You Are the Music in Me', aliases: ['music in me'], rank: 8, points: 4, altitudeMeters: 80 },
+        { canonical: "I Don't Dance", aliases: ['i dont dance', 'baseball'], rank: 9, points: 4, altitudeMeters: 80 },
+        { canonical: 'Everyday', aliases: ['everyday'], rank: 10, points: 4, altitudeMeters: 80 },
       ],
     },
     {

@@ -1,5 +1,5 @@
 import { KrillionAnswer, KrillionPuzzle, KrillionTier } from '../types/puzzles';
-import { isFuzzyMatch } from './textNormalization';
+import { isFuzzyMatch, normalizeString } from './textNormalization';
 
 export interface KrillionTierStyle {
   badgeColor: string;
@@ -62,7 +62,18 @@ export function matchKrillionGuess(
   guess: string,
   answers: KrillionAnswer[]
 ): KrillionAnswer | null {
-  if (!guess.trim()) return null;
+  const normGuess = normalizeString(guess);
+  if (!normGuess) return null;
+
+  // 1. Exact normalized match first
+  for (const ans of answers) {
+    const candidates = [ans.canonical, ...ans.aliases];
+    if (candidates.some((c) => normalizeString(c) === normGuess)) {
+      return ans;
+    }
+  }
+
+  // 2. Fallback to 1-typo fuzzy match
   for (const ans of answers) {
     if (isFuzzyMatch(guess, [ans.canonical, ...ans.aliases])) {
       return ans;

@@ -1,5 +1,5 @@
 import { NoillirkAnswer, NoillirkPuzzle } from '../types/puzzles';
-import { isFuzzyMatch } from './textNormalization';
+import { isFuzzyMatch, normalizeString } from './textNormalization';
 
 export interface SkyTierInfo {
   name: string;
@@ -52,7 +52,18 @@ export function matchNoillirkGuess(
   guess: string,
   answers: NoillirkAnswer[]
 ): NoillirkAnswer | null {
-  if (!guess.trim()) return null;
+  const normGuess = normalizeString(guess);
+  if (!normGuess) return null;
+
+  // 1. Exact normalized match first so short/close names never get stolen by fuzzy matches
+  for (const ans of answers) {
+    const candidates = [ans.canonical, ...ans.aliases];
+    if (candidates.some((c) => normalizeString(c) === normGuess)) {
+      return ans;
+    }
+  }
+
+  // 2. Fallback to 1-typo fuzzy match
   for (const ans of answers) {
     if (isFuzzyMatch(guess, [ans.canonical, ...ans.aliases])) {
       return ans;

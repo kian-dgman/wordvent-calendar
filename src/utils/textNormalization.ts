@@ -46,8 +46,14 @@ export function isFuzzyMatch(guess: string, acceptedList: string[]): boolean {
     const normAccepted = normalizeString(accepted);
     if (normGuess === normAccepted) return true;
 
-    // Allow 1 typo for words of length >= 5
-    if (normAccepted.length >= 5 && Math.abs(normGuess.length - normAccepted.length) <= 1) {
+    // Allow 1 typo for words of length >= 5, but never across different digits (e.g. "Toy Story 2" vs "Toy Story 4")
+    const guessDigits = normGuess.replace(/[^0-9]/g, '');
+    const acceptedDigits = normAccepted.replace(/[^0-9]/g, '');
+    if (
+      guessDigits === acceptedDigits &&
+      normAccepted.length >= 5 &&
+      Math.abs(normGuess.length - normAccepted.length) <= 1
+    ) {
       if (levenshteinDistance(normGuess, normAccepted) <= 1) {
         return true;
       }
