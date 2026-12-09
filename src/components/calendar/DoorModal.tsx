@@ -117,6 +117,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
       case 'bracket-city':
         return (
           <BracketCityGame
+            key={`bracket-city-${dayConfig.day}-${gameKey}`}
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
@@ -128,6 +129,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
       case 'noillirk':
         return (
           <NoillirkGame
+            key={`noillirk-${dayConfig.day}-${gameKey}`}
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
@@ -139,6 +141,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
       case 'spelling-bee':
         return (
           <SpellingBeeGame
+            key={`spelling-bee-${dayConfig.day}-${gameKey}`}
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
@@ -150,6 +153,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
       case 'strands':
         return (
           <StrandsGame
+            key={`strands-${dayConfig.day}-${gameKey}`}
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
@@ -161,6 +165,7 @@ export const DoorModal: React.FC<DoorModalProps> = ({
       case 'krillion':
         return (
           <KrillionGame
+            key={`krillion-${dayConfig.day}-${gameKey}`}
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}
