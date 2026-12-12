@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { WordlePuzzle } from '../../types/puzzles';
 import { TouchKeyboard } from '../common/TouchKeyboard';
 import { isValidWord } from '../../data/dictionary';
@@ -39,14 +39,16 @@ export const WordleGame: React.FC<WordleGameProps> = ({
   const [hasWon, setHasWon] = useState(savedState?.isSolved || false);
 
   const { playTap, playPop, playSuccess, playError } = useSoundOrHaptics(soundEnabled);
+  const onSaveStateRef = useRef(onSaveState);
+  onSaveStateRef.current = onSaveState;
 
   // Sync to parent progress
   useEffect(() => {
-    onSaveState?.({
+    onSaveStateRef.current?.({
       guesses,
       isSolved,
     });
-  }, [guesses, isSolved, onSaveState]);
+  }, [guesses, isSolved]);
 
   // Compute accurate keyboard statuses with priority: correct > present > absent
   const keyboardLetterStatuses: Record<string, LetterStatus> = useMemo(() => {

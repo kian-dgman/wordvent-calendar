@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ConnectionsPuzzle, ConnectionsGroup } from '../../types/puzzles';
 import { useSoundOrHaptics } from '../../hooks/useSoundOrHaptics';
@@ -45,6 +45,8 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
   const [isShaking, setIsShaking] = useState<boolean>(false);
 
   const { playTap, playPop, playSuccess, playError } = useSoundOrHaptics(soundEnabled);
+  const onSaveStateRef = useRef(onSaveState);
+  onSaveStateRef.current = onSaveState;
 
   // Collect all items and shuffle
   const allInitialItems = useMemo(() => {
@@ -59,13 +61,13 @@ export const ConnectionsGame: React.FC<ConnectionsGameProps> = ({
 
   // Sync state
   useEffect(() => {
-    onSaveState?.({
+    onSaveStateRef.current?.({
       solvedGroups: solvedGroupIndices,
       mistakesRemaining,
       isSolved,
       hasWon,
     });
-  }, [solvedGroupIndices, mistakesRemaining, isSolved, hasWon, onSaveState]);
+  }, [solvedGroupIndices, mistakesRemaining, isSolved, hasWon]);
 
   // Remove solved items from remaining pool
   const remainingItems = useMemo(() => {

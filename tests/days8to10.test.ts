@@ -24,7 +24,6 @@ test('Days 8, 9, and 10 are implemented and scheduled with Christmas, Justin Bie
   assert.equal(isDayImplemented(8), true);
   assert.equal(isDayImplemented(9), true);
   assert.equal(isDayImplemented(10), true);
-  assert.equal(isDayImplemented(11), false);
 
   const d8 = CALENDAR_SCHEDULE.find((d) => d.day === 8);
   const d9 = CALENDAR_SCHEDULE.find((d) => d.day === 9);

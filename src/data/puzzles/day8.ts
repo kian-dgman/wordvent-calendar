@@ -11,10 +11,10 @@ export const day8Puzzle: ConnectionsPuzzle = {
       explanation: 'Everything you grab from the wrapping station on Christmas Eve!',
     },
     {
-      category: 'FESTIVE HOLIDAY PLANTS',
+      category: 'CHRISTMAS GREENERY',
       difficulty: 2, // Green
-      items: ['HOLLY', 'IVY', 'MISTLETOE', 'POINSETTIA'],
-      explanation: 'Classic seasonal greenery and winter blooms.',
+      items: ['HOLLY', 'IVY', 'MISTLETOE', 'WREATH'],
+      explanation: 'Classic seasonal greenery and doorway decor.',
     },
     {
       category: "SANTA'S REINDEER",
