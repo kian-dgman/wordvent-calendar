@@ -50,14 +50,15 @@ test('Day 11 TSITP Noillirk: 7 rounds, 700 max points, unambiguous top answers, 
   assert.equal(muffins.canonical, 'Blueberry Muffins');
   assert.equal(muffins.points, 32);
 
-  const olivia = matchNoillirkGuess('olivia rodrigo', day11Puzzle.rounds[6].answers);
-  assert.ok(olivia);
-  assert.equal(olivia.canonical, 'Olivia Rodrigo');
-  assert.equal(olivia.points, 100);
+  const loveTriangle = matchNoillirkGuess('love triangle', day11Puzzle.rounds[6].answers);
+  assert.ok(loveTriangle);
+  assert.equal(loveTriangle.canonical, 'Love Triangle');
+  assert.equal(loveTriangle.points, 100);
 
-  const beyonce = matchNoillirkGuess('Beyoncé', day11Puzzle.rounds[6].answers);
-  assert.ok(beyonce);
-  assert.equal(beyonce.canonical, 'Beyoncé');
+  const friendsToLovers = matchNoillirkGuess('childhood friends', day11Puzzle.rounds[6].answers);
+  assert.ok(friendsToLovers);
+  assert.equal(friendsToLovers.canonical, 'Friends to Lovers');
+  assert.equal(friendsToLovers.points, 64);
 });
 
 test('Day 12 Winter Spelling Bee: all words valid for F-R-O-S-T-E-D hive and FROSTED/DEFROST pangrams', () => {
