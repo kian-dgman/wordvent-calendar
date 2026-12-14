@@ -4,9 +4,10 @@ import { StrandsPuzzle } from '../../types/puzzles';
 import { useSoundOrHaptics } from '../../hooks/useSoundOrHaptics';
 import {
   StrandsCoord,
-  canExtendStrandsPath,
   evaluateStrandsSubmission,
   getWordFromStrandsPath,
+  stepStrandsDragPath,
+  stepStrandsTapPath,
 } from '../../utils/strandsEngine';
 
 interface StrandsGameProps {
@@ -37,6 +38,9 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
   showToast,
   soundEnabled = true,
 }) => {
+  const rows = puzzle.grid.length || ROWS;
+  const cols = puzzle.grid[0]?.length || COLS;
+
   const [foundThemeWords, setFoundThemeWords] = useState<string[]>(
     savedState?.foundThemeWords || []
   );
@@ -54,17 +58,38 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
   const meterFillCount = Math.min(3, hintProgress);
 
   const [activePath, setActivePath] = useState<StrandsCoord[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
+  const [, setIsDragging] = useState(false);
   const [statusText, setStatusText] = useState<string>('');
   const [statusTone, setStatusTone] = useState<'neutral' | 'theme' | 'spangram' | 'error'>('neutral');
   const [isShaking, setIsShaking] = useState(false);
 
   const gridRef = useRef<HTMLDivElement>(null);
+  const activePathRef = useRef<StrandsCoord[]>([]);
+  const isDraggingRef = useRef(false);
+  const activePointerIdRef = useRef<number | null>(null);
   const dragMovedRef = useRef(false);
   const tappedLastCellRef = useRef(false);
+  const shakeTimeoutRef = useRef<number | null>(null);
+  const completeTimeoutRef = useRef<number | null>(null);
   const onSaveStateRef = useRef(onSaveState);
   onSaveStateRef.current = onSaveState;
   const { playTap, playPop, playSuccess, playError } = useSoundOrHaptics(soundEnabled);
+
+  const updateActivePath = useCallback((nextPath: StrandsCoord[]) => {
+    activePathRef.current = nextPath;
+    setActivePath(nextPath);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (shakeTimeoutRef.current !== null) {
+        window.clearTimeout(shakeTimeoutRef.current);
+      }
+      if (completeTimeoutRef.current !== null) {
+        window.clearTimeout(completeTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     onSaveStateRef.current?.({
@@ -86,29 +111,35 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
     isSolved,
   ]);
 
+  const solvedThemeSet = useMemo(
+    () => new Set(foundThemeWords.map((w) => w.toUpperCase())),
+    [foundThemeWords]
+  );
+
   const solvedPaths = useMemo(
     () =>
       puzzle.words
-        .filter((w) => foundThemeWords.includes(w.word.toUpperCase()))
+        .filter((w) => solvedThemeSet.has(w.word.toUpperCase()))
         .map((w) => w.path),
-    [puzzle.words, foundThemeWords]
+    [puzzle.words, solvedThemeSet]
   );
 
   const solvedCellMap = useMemo(() => {
     const map = new Map<string, { word: string; isSpangram: boolean }>();
     for (const w of puzzle.words) {
-      if (foundThemeWords.includes(w.word.toUpperCase())) {
+      if (solvedThemeSet.has(w.word.toUpperCase())) {
         for (const [r, c] of w.path) {
           map.set(`${r},${c}`, { word: w.word.toUpperCase(), isSpangram: w.isSpangram });
         }
       }
     }
     return map;
-  }, [puzzle.words, foundThemeWords]);
+  }, [puzzle.words, solvedThemeSet]);
 
   const activeHintObj = useMemo(() => {
     if (!activeHintWord) return null;
-    return puzzle.words.find((w) => w.word.toUpperCase() === activeHintWord) || null;
+    const hintUpper = activeHintWord.toUpperCase();
+    return puzzle.words.find((w) => w.word.toUpperCase() === hintUpper) || null;
   }, [puzzle.words, activeHintWord]);
 
   const hintedCellSet = useMemo(() => {
@@ -130,6 +161,12 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
     (pathToSubmit: StrandsCoord[]) => {
       if (pathToSubmit.length === 0 || isSolved) return;
 
+      if (shakeTimeoutRef.current !== null) {
+        window.clearTimeout(shakeTimeoutRef.current);
+        shakeTimeoutRef.current = null;
+        setIsShaking(false);
+      }
+
       const result = evaluateStrandsSubmission(
         pathToSubmit,
         puzzle,
@@ -142,19 +179,20 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
         const wordUpper = result.wordObj.word.toUpperCase();
         const nextTheme = [...foundThemeWords, wordUpper];
         setFoundThemeWords(nextTheme);
-        if (activeHintWord === wordUpper) {
+        if (activeHintWord?.toUpperCase() === wordUpper) {
           setActiveHintWord(null);
           setHintStage(1);
         }
         setStatusText(result.wordObj.isSpangram ? `SPANGRAM: ${wordUpper}!` : wordUpper);
         setStatusTone(result.wordObj.isSpangram ? 'spangram' : 'theme');
-        setActivePath([]);
+        updateActivePath([]);
 
         if (nextTheme.length === puzzle.words.length && !isSolved) {
           setIsSolved(true);
           playSuccess();
           const finalScore = Math.max(40, 100 - hintsUsed * 10);
-          setTimeout(() => {
+          completeTimeoutRef.current = window.setTimeout(() => {
+            completeTimeoutRef.current = null;
             onComplete({
               score: finalScore,
               guessesTaken: hintsUsed,
@@ -178,7 +216,7 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
           setStatusText(result.word);
         }
         setStatusTone('neutral');
-        setActivePath([]);
+        updateActivePath([]);
         return;
       }
 
@@ -186,9 +224,10 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
       setIsShaking(true);
       setStatusText(result.message);
       setStatusTone('error');
-      setTimeout(() => {
+      shakeTimeoutRef.current = window.setTimeout(() => {
+        shakeTimeoutRef.current = null;
         setIsShaking(false);
-        setActivePath([]);
+        updateActivePath([]);
       }, 360);
     },
     [
@@ -203,6 +242,7 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
       onComplete,
       playTap,
       playError,
+      updateActivePath,
     ]
   );
 
@@ -212,41 +252,45 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
   );
 
   const handlePointerDownCell = (r: number, c: number, e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (
+      isDraggingRef.current &&
+      activePointerIdRef.current !== null &&
+      activePointerIdRef.current !== e.pointerId
+    ) {
+      return;
+    }
+
+    if (shakeTimeoutRef.current !== null) {
+      window.clearTimeout(shakeTimeoutRef.current);
+      shakeTimeoutRef.current = null;
+      setIsShaking(false);
+      updateActivePath([]);
+    }
+
     if (!canSelectCell(r, c)) return;
     e.preventDefault();
     dragMovedRef.current = false;
     tappedLastCellRef.current = false;
+    activePointerIdRef.current = e.pointerId;
+    isDraggingRef.current = true;
     setIsDragging(true);
     setStatusText('');
 
-    const existingIdx = activePath.findIndex(([pr, pc]) => pr === r && pc === c);
-    if (activePath.length === 0) {
-      playTap();
-      setActivePath([[r, c]]);
-      return;
-    }
+    const { nextPath, action } = stepStrandsTapPath(
+      activePathRef.current,
+      [r, c],
+      solvedPaths
+    );
 
     // Pressing last cell: remember it so tapping submits (or deselects if length=1), while dragging can still continue!
-    if (existingIdx === activePath.length - 1) {
+    if (action === 'tap-last') {
       tappedLastCellRef.current = true;
       return;
     }
 
-    // Tapping an earlier cell backtracks to it
-    if (existingIdx >= 0) {
-      playTap();
-      setActivePath((prev) => prev.slice(0, existingIdx + 1));
-      return;
-    }
-
-    // Tapping an adjacent cell extends the tap path (without crossing existing/solved segments)
-    if (canExtendStrandsPath(activePath, [r, c], solvedPaths)) {
-      playTap();
-      setActivePath((prev) => [...prev, [r, c]]);
-    } else {
-      playTap();
-      setActivePath([[r, c]]);
-    }
+    playTap();
+    updateActivePath(nextPath);
   };
 
   const getCellFromPointer = useCallback(
@@ -263,10 +307,10 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
         return null;
       }
 
-      const cellW = rect.width / COLS;
-      const cellH = rect.height / ROWS;
-      const col = Math.min(COLS - 1, Math.max(0, Math.floor((clientX - rect.left) / cellW)));
-      const row = Math.min(ROWS - 1, Math.max(0, Math.floor((clientY - rect.top) / cellH)));
+      const cellW = rect.width / cols;
+      const cellH = rect.height / rows;
+      const col = Math.min(cols - 1, Math.max(0, Math.floor((clientX - rect.left) / cellW)));
+      const row = Math.min(rows - 1, Math.max(0, Math.floor((clientY - rect.top) / cellH)));
 
       const cx = rect.left + (col + 0.5) * cellW;
       const cy = rect.top + (row + 0.5) * cellH;
@@ -275,60 +319,81 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
 
       return dist <= maxRadius ? [row, col] : null;
     },
-    []
+    [cols, rows]
   );
 
   const handlePointerMoveGrid = (e: React.PointerEvent) => {
-    if (!isDragging || isSolved) return;
-    // Use circular hit radius (0.37 of cell) while dragging so diagonal swipes don't clip orthogonal neighbors
-    const hit = getCellFromPointer(e.clientX, e.clientY, 0.37);
-    if (!hit) return;
-
-    const [r, c] = hit;
-    if (!canSelectCell(r, c)) return;
-
-    const existingIdx = activePath.findIndex(([pr, pc]) => pr === r && pc === c);
-    if (existingIdx === activePath.length - 1) return;
-
-    if (existingIdx >= 0 && existingIdx === activePath.length - 2) {
-      dragMovedRef.current = true;
-      setActivePath((prev) => prev.slice(0, -1));
+    if (!isDraggingRef.current || isSolved) return;
+    if (activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) {
       return;
     }
-    if (existingIdx >= 0) return;
 
-    if (activePath.length > 0 && canExtendStrandsPath(activePath, [r, c], solvedPaths)) {
+    const nativeEvent = e.nativeEvent as PointerEvent;
+    const coalesced =
+      typeof nativeEvent.getCoalescedEvents === 'function'
+        ? nativeEvent.getCoalescedEvents()
+        : [];
+    const samples = coalesced.length > 0 ? coalesced : [nativeEvent];
+
+    for (const sample of samples) {
+      // Use circular hit radius (0.38 of cell) while dragging so diagonal swipes don't clip orthogonal neighbors
+      const hit = getCellFromPointer(sample.clientX, sample.clientY, 0.38);
+      if (!hit) continue;
+
+      const [r, c] = hit;
+      if (!canSelectCell(r, c)) continue;
+
+      const { nextPath, action } = stepStrandsDragPath(
+        activePathRef.current,
+        [r, c],
+        solvedPaths
+      );
+      if (action === 'none') continue;
+
       dragMovedRef.current = true;
-      playTap();
-      setActivePath((prev) => [...prev, [r, c]]);
+      if (action === 'extend') {
+        playTap();
+      }
+      updateActivePath(nextPath);
     }
   };
 
   useEffect(() => {
-    const handlePointerUp = () => {
-      if (!isDragging) return;
+    const finishPointerInteraction = (e?: PointerEvent) => {
+      if (!isDraggingRef.current) return;
+      if (e && activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) {
+        return;
+      }
+      isDraggingRef.current = false;
+      activePointerIdRef.current = null;
       setIsDragging(false);
 
-      if (dragMovedRef.current && activePath.length >= 2) {
-        submitPath(activePath);
+      const currentPath = activePathRef.current;
+      if (dragMovedRef.current && currentPath.length >= 2) {
+        submitPath(currentPath);
       } else if (!dragMovedRef.current && tappedLastCellRef.current) {
-        if (activePath.length === 1) {
+        if (currentPath.length === 1) {
           // Tapping the single selected letter again deselects it
-          setActivePath([]);
-        } else if (activePath.length >= 2) {
-          submitPath(activePath);
+          updateActivePath([]);
+        } else if (currentPath.length >= 2) {
+          submitPath(currentPath);
         }
       }
       tappedLastCellRef.current = false;
+      dragMovedRef.current = false;
     };
 
-    window.addEventListener('pointerup', handlePointerUp);
-    window.addEventListener('pointercancel', handlePointerUp);
+    const handleBlur = () => finishPointerInteraction();
+
+    window.addEventListener('pointerup', finishPointerInteraction);
+    window.addEventListener('pointercancel', finishPointerInteraction);
+    window.addEventListener('blur', handleBlur);
     return () => {
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('pointercancel', handlePointerUp);
+      window.removeEventListener('pointerup', finishPointerInteraction);
+      window.removeEventListener('pointercancel', finishPointerInteraction);
+      window.removeEventListener('blur', handleBlur);
     };
-  }, [isDragging, activePath, submitPath]);
+  }, [submitPath, updateActivePath]);
 
   const handleUseHint = () => {
     if (isSolved) return;
@@ -357,7 +422,7 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
     }
 
     const unfound = puzzle.words.filter(
-      (w) => !foundThemeWords.includes(w.word.toUpperCase())
+      (w) => !solvedThemeSet.has(w.word.toUpperCase())
     );
     const target = unfound.find((w) => !w.isSpangram) || unfound[0];
     if (!target) return;
@@ -451,11 +516,11 @@ export const StrandsGame: React.FC<StrandsGameProps> = ({
         className="relative w-full max-w-[324px] aspect-[6/8] touch-none select-none mb-3"
       >
         <svg
-          viewBox={`0 0 ${COLS * 100} ${ROWS * 100}`}
+          viewBox={`0 0 ${cols * 100} ${rows * 100}`}
           className="absolute inset-0 w-full h-full pointer-events-none z-0"
         >
           {puzzle.words.map((w) => {
-            if (!foundThemeWords.includes(w.word.toUpperCase())) return null;
+            if (!solvedThemeSet.has(w.word.toUpperCase())) return null;
             return renderSvgPolyline(
               w.path,
               w.isSpangram ? '#fde047' : '#bae6fd',

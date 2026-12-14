@@ -7,6 +7,8 @@ import {
   evaluateStrandsSubmission,
   getWordFromStrandsPath,
   isValidStrandsPath,
+  stepStrandsDragPath,
+  stepStrandsTapPath,
   StrandsCoord,
 } from '../src/utils/strandsEngine';
 import { day6Puzzle } from '../src/data/puzzles/day6';
@@ -114,4 +116,97 @@ test('Strands engine: prevents diagonal crossings, matches theme & non-theme hin
     kind: 'non-theme',
     word: 'APPLE',
   });
+});
+
+test('Strands drag/tap stepping prevents duplicate repeat-letter cells and handles backtracking', () => {
+  // Simulate rapid repeated pointermove events on the same cell (e.g. S -> O -> O -> O -> U)
+  let path: StrandsCoord[] = [[0, 0]];
+  const step1 = stepStrandsDragPath(path, [0, 1]);
+  assert.equal(step1.action, 'extend');
+  path = step1.nextPath;
+
+  for (let i = 0; i < 10; i++) {
+    const repeat = stepStrandsDragPath(path, [0, 1]);
+    assert.equal(repeat.action, 'none');
+    assert.deepEqual(repeat.nextPath, [[0, 0], [0, 1]]);
+    path = repeat.nextPath;
+  }
+
+  const step2 = stepStrandsDragPath(path, [0, 2]);
+  assert.equal(step2.action, 'extend');
+  path = step2.nextPath;
+  assert.deepEqual(path, [[0, 0], [0, 1], [0, 2]]);
+
+  // Dragging back onto the previous cell backtracks once, and repeating it is a no-op
+  const back = stepStrandsDragPath(path, [0, 1]);
+  assert.equal(back.action, 'backtrack');
+  assert.deepEqual(back.nextPath, [[0, 0], [0, 1]]);
+
+  const backRepeat = stepStrandsDragPath(back.nextPath, [0, 1]);
+  assert.equal(backRepeat.action, 'none');
+  assert.deepEqual(backRepeat.nextPath, [[0, 0], [0, 1]]);
+
+  // Cannot drag onto an earlier non-adjacent cell or solved cell
+  const solved: StrandsCoord[][] = [[[1, 1], [1, 2]]];
+  assert.equal(stepStrandsDragPath([[0, 0], [0, 1], [0, 2]], [0, 0]).action, 'none');
+  assert.equal(stepStrandsDragPath([[0, 0], [0, 1]], [1, 1], solved).action, 'none');
+
+  // Tap stepping: start, extend, tap-last, backtrack, restart on non-adjacent
+  let tapPath: StrandsCoord[] = [];
+  const t1 = stepStrandsTapPath(tapPath, [0, 0]);
+  assert.equal(t1.action, 'start');
+  tapPath = t1.nextPath;
+
+  const t2 = stepStrandsTapPath(tapPath, [0, 1]);
+  assert.equal(t2.action, 'extend');
+  tapPath = t2.nextPath;
+
+  const tLast = stepStrandsTapPath(tapPath, [0, 1]);
+  assert.equal(tLast.action, 'tap-last');
+  assert.deepEqual(tLast.nextPath, [[0, 0], [0, 1]]);
+
+  const tBack = stepStrandsTapPath([[0, 0], [0, 1], [0, 2]], [0, 0]);
+  assert.equal(tBack.action, 'backtrack');
+  assert.deepEqual(tBack.nextPath, [[0, 0]]);
+
+  const tRestart = stepStrandsTapPath([[0, 0], [0, 1]], [4, 4]);
+  assert.equal(tRestart.action, 'restart');
+  assert.deepEqual(tRestart.nextPath, [[4, 4]]);
+});
+
+test('Strands engine: spelling a theme word on different cells never soft-locks the real theme word', () => {
+  // Construct a synthetic puzzle where ARMY appears both as a theme word and elsewhere on the grid
+  const customPuzzle = {
+    id: 'test-homograph',
+    themeClue: 'Test',
+    grid: [
+      ['A', 'R', 'M', 'Y', 'X', 'X'],
+      ['X', 'X', 'X', 'X', 'X', 'X'],
+      ['A', 'R', 'M', 'Y', 'X', 'X'],
+      ['X', 'X', 'X', 'X', 'X', 'X'],
+      ['X', 'X', 'X', 'X', 'X', 'X'],
+      ['X', 'X', 'X', 'X', 'X', 'X'],
+      ['X', 'X', 'X', 'X', 'X', 'X'],
+      ['X', 'X', 'X', 'X', 'X', 'X'],
+    ],
+    words: [
+      {
+        word: 'ARMY',
+        isSpangram: false,
+        path: [[0, 0], [0, 1], [0, 2], [0, 3]] as StrandsCoord[],
+      },
+    ],
+  };
+
+  // Tracing ARMY on row 2 yields non-theme ARMY
+  const wrongTiles: StrandsCoord[] = [[2, 0], [2, 1], [2, 2], [2, 3]];
+  assert.deepEqual(evaluateStrandsSubmission(wrongTiles, customPuzzle, [], []), {
+    kind: 'non-theme',
+    word: 'ARMY',
+  });
+
+  // Tracing the real theme ARMY on row 0 still succeeds even with ARMY in foundNonThemeWords
+  const realTiles: StrandsCoord[] = [[0, 0], [0, 1], [0, 2], [0, 3]];
+  const themeRes = evaluateStrandsSubmission(realTiles, customPuzzle, [], ['ARMY']);
+  assert.equal(themeRes.kind, 'theme');
 });

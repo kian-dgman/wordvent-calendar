@@ -11,8 +11,9 @@ import { day10Puzzle } from './day10';
 import { day11Puzzle } from './day11';
 import { day12Puzzle } from './day12';
 import { day13Puzzle } from './day13';
+import { day14Puzzle } from './day14';
 
-export const IMPLEMENTED_MAX_DAY = 13;
+export const IMPLEMENTED_MAX_DAY = 14;
 
 export function isDayImplemented(day: number): boolean {
   return day >= 1 && day <= IMPLEMENTED_MAX_DAY;
@@ -46,6 +47,8 @@ export function getPuzzleForDay(day: number): any {
       return day12Puzzle;
     case 13:
       return day13Puzzle;
+    case 14:
+      return day14Puzzle;
     default:
       // For days 6-24 prior to full rollout, return sample wordle or prompt
       return {

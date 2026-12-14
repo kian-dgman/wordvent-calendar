@@ -142,10 +142,15 @@ const COMMON_NON_THEME_WORDS = new Set([
   'MYRRH', 'NERVE', 'NYMPH', 'PANSY', 'PANTY', 'PARRY', 'PENNY', 'PERKY', 'PERRY',
   'PETAL', 'PETRI', 'PINEY', 'PINKY', 'PINTY', 'PRIDE', 'PRIMA', 'PRIME', 'PRINT',
   'PRISM', 'PRUDE', 'PRUNE', 'PURGE', 'PURSE', 'RABID', 'RADAR', 'RADII', 'RADIO',
-  'BANE', 'BANG', 'BEET', 'BETS', 'GUMS', 'KOOK', 'PULE', 'SANG', 'SUNG', 'TANG',
-  'TUBE', 'TUBS', 'TUGS', 'MUGS', 'BUGS', 'RUGS', 'BEAD', 'BEAM', 'BEAT', 'DEAD',
-  'HEAD', 'LEAD', 'MEAD', 'MEAT', 'NEAT', 'READ', 'SEAM', 'SEAT', 'TEAM', 'YAMS',
+  'BAND', 'BANE', 'BANG', 'BASS', 'BEAD', 'BEAM', 'BEAT', 'BEET', 'BETS', 'BLUE',
+  'BUGS', 'COOL', 'DEAD', 'GLOW', 'GOLD', 'GUMS', 'HAIR', 'HEAD', 'HUGS', 'KOOK', 'LEAD', 'MEAD', 'MEAT', 'MUGS',
+  'NEAT', 'PULE', 'READ', 'RUGS', 'SANG', 'SEAM', 'SEAT', 'SUNG', 'TANG', 'TEAM',
+  'TUBE', 'TUBS', 'TUGS', 'YAMS',
 ]);
+
+export function isSameStrandsCoord(a: StrandsCoord, b: StrandsCoord): boolean {
+  return a[0] === b[0] && a[1] === b[1];
+}
 
 export function areStrandsCellsAdjacent(a: StrandsCoord, b: StrandsCoord): boolean {
   const dr = Math.abs(a[0] - b[0]);
@@ -193,8 +198,11 @@ export function canExtendStrandsPath(
     }
   }
 
-  // Cannot cross any already-solved word's path
+  // Cannot enter an already-solved cell or cross any already-solved word's path
   for (const sp of solvedPaths) {
+    if (sp.some((c) => isSameStrandsCoord(c, nextCell))) {
+      return false;
+    }
     for (let i = 0; i < sp.length - 1; i++) {
       if (doStrandsSegmentsCross(last, nextCell, sp[i], sp[i + 1])) {
         return false;
@@ -203,6 +211,51 @@ export function canExtendStrandsPath(
   }
 
   return true;
+}
+
+export function stepStrandsDragPath(
+  currentPath: StrandsCoord[],
+  hitCell: StrandsCoord,
+  solvedPaths: StrandsCoord[][] = []
+): { nextPath: StrandsCoord[]; action: 'none' | 'extend' | 'backtrack' } {
+  const existingIdx = currentPath.findIndex((c) => isSameStrandsCoord(c, hitCell));
+  if (existingIdx === currentPath.length - 1) {
+    return { nextPath: currentPath, action: 'none' };
+  }
+  if (existingIdx >= 0 && existingIdx === currentPath.length - 2) {
+    return { nextPath: currentPath.slice(0, -1), action: 'backtrack' };
+  }
+  if (existingIdx >= 0) {
+    return { nextPath: currentPath, action: 'none' };
+  }
+  if (currentPath.length > 0 && canExtendStrandsPath(currentPath, hitCell, solvedPaths)) {
+    return { nextPath: [...currentPath, hitCell], action: 'extend' };
+  }
+  return { nextPath: currentPath, action: 'none' };
+}
+
+export function stepStrandsTapPath(
+  currentPath: StrandsCoord[],
+  cell: StrandsCoord,
+  solvedPaths: StrandsCoord[][] = []
+): {
+  nextPath: StrandsCoord[];
+  action: 'start' | 'extend' | 'backtrack' | 'tap-last' | 'restart';
+} {
+  if (currentPath.length === 0) {
+    return { nextPath: [cell], action: 'start' };
+  }
+  const existingIdx = currentPath.findIndex((c) => isSameStrandsCoord(c, cell));
+  if (existingIdx === currentPath.length - 1) {
+    return { nextPath: currentPath, action: 'tap-last' };
+  }
+  if (existingIdx >= 0) {
+    return { nextPath: currentPath.slice(0, existingIdx + 1), action: 'backtrack' };
+  }
+  if (canExtendStrandsPath(currentPath, cell, solvedPaths)) {
+    return { nextPath: [...currentPath, cell], action: 'extend' };
+  }
+  return { nextPath: [cell], action: 'restart' };
 }
 
 export function getWordFromStrandsPath(
@@ -262,16 +315,23 @@ export function evaluateStrandsSubmission(
   }
 
   const word = getWordFromStrandsPath(path, puzzle.grid);
+  const foundThemeSet = new Set(foundThemeWords.map((w) => w.toUpperCase()));
+  const foundNonThemeSet = new Set(foundNonThemeWords.map((w) => w.toUpperCase()));
 
-  if (foundThemeWords.includes(word) || foundNonThemeWords.includes(word)) {
-    return { kind: 'error', message: 'Already found' };
-  }
-
+  // Check theme word + exact cell-set match before non-theme history so finding a
+  // homograph on different tiles never soft-locks the real theme word.
   const matchedTheme = puzzle.words.find(
     (w) => w.word.toUpperCase() === word && sameStrandsCellSet(path, w.path)
   );
   if (matchedTheme) {
+    if (foundThemeSet.has(word)) {
+      return { kind: 'error', message: 'Already found' };
+    }
     return { kind: 'theme', wordObj: matchedTheme };
+  }
+
+  if (foundThemeSet.has(word) || foundNonThemeSet.has(word)) {
+    return { kind: 'error', message: 'Already found' };
   }
 
   if (COMMON_NON_THEME_WORDS.has(word) || WORDLE_DICTIONARY.has(word)) {

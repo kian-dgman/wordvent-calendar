@@ -121,12 +121,12 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
   },
   {
     day: 14,
-    title: 'District 12 Bakery Honeycomb',
-    gameType: 'spelling-bee',
-    puzzleId: 'day-14-spelling-bee',
-    cuteBadgeEmoji: '🥖',
-    cuteBadgeName: 'Peeta’s Loaf',
-    rewardNote: 'Freshly baked victory straight from the oven!',
+    title: 'Hair We Go Again',
+    gameType: 'connections',
+    puzzleId: 'day-14-connections',
+    cuteBadgeEmoji: '🌈',
+    cuteBadgeName: 'Hug Time Troll',
+    rewardNote: "Can't stop the feeling! From Pop Village and the six Strings to BroZone, you harmonized every Trolls connection!",
   },
   {
     day: 15,
