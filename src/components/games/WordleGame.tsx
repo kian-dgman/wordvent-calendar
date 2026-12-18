@@ -128,15 +128,25 @@ export const WordleGame: React.FC<WordleGameProps> = ({
         setHasWon(true);
         playSuccess();
 
-        const compliments = [
-          'Hokage Level Genius! 🍥',
-          'Anbu Precision! ⚡',
-          'Jonin Mastery! 🍃',
-          'Chunin Skill! 🍜',
-          'Genin Triumph! 🥋',
-          'Academy Graduate! ✨',
-        ];
-        const compliment = compliments[nextGuesses.length - 1] || 'Believe it! 🍥';
+        const compliments =
+          puzzle.id === 'day-01-wordle'
+            ? [
+                'Hokage Level Genius! 🍥',
+                'Anbu Precision! ⚡',
+                'Jonin Mastery! 🍃',
+                'Chunin Skill! 🍜',
+                'Genin Triumph! 🥋',
+                'Academy Graduate! ✨',
+              ]
+            : [
+                'Genius! ✨',
+                'Magnificent! 🌟',
+                'Impressive! 🎯',
+                'Splendid! 🎉',
+                'Great! 👏',
+                'Phew! 💫',
+              ];
+        const compliment = compliments[nextGuesses.length - 1] || 'Nicely Done! ✨';
         showToast(compliment);
 
         setTimeout(() => {
