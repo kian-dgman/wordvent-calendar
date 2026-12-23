@@ -186,11 +186,11 @@ export const WordleGame: React.FC<WordleGameProps> = ({
 
   return (
     <div className="flex flex-col items-center w-full max-w-md mx-auto select-none font-sans">
-      {/* Shinobi Naruto Banner */}
+      {/* Theme Banner */}
       <div className="flex items-center justify-center w-full px-4 mb-3">
         <span className="text-xs font-bold px-3 py-1 bg-amber-100 text-amber-900 border border-amber-300 rounded-full shadow-2xs flex items-center gap-1">
-          <span>🍥</span>
-          <span>{puzzle.themeLabel || 'Naruto'}</span>
+          <span>{puzzle.id === 'day-01-wordle' ? '🍥' : puzzle.id === 'day-21-wordle' ? '💜' : '✨'}</span>
+          <span>{puzzle.themeLabel || 'Wordle'}</span>
         </span>
       </div>
 

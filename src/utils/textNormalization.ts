@@ -1,6 +1,8 @@
 // Normalizes user input for text-based puzzle engines
 export function normalizeString(str: string): string {
   return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // Fold accented characters (e.g., Saldaña -> Saldana)
     .toLowerCase()
     .trim()
     .replace(/^(the|a|an)\s+/i, '') // Remove leading articles

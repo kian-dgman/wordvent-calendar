@@ -7,7 +7,7 @@ export const day3Puzzle: BracketCityPuzzle = {
     '[Illinois city where [baby [grizzly and polar ___]] play] Daily [Roman official — or famous Chicago paper] Prints "Dewey ["___ the [reason for doing something]" (beats)] [U.S. [commander-in-["Hail to the ___"]] who succeeded FDR]" in [year three years after [conflict ending in 1945]] Election [embarrassing [unforced error]]',
   clueAnswers: {
     // Innermost (level 1)
-    'grizzly and polar ___': ['bears'],
+    'grizzly and polar ___': ['bears', 'bear'],
     'Roman official — or famous Chicago paper': ['Tribune', 'Chicago Tribune'],
     'reason for doing something': ['purpose'],
     '"Hail to the ___"': ['Chief', 'chief'],
@@ -15,7 +15,7 @@ export const day3Puzzle: BracketCityPuzzle = {
     'unforced error': ['mistake', 'error'],
 
     // Mid-level (level 2)
-    'baby bears': ['Cubs'],
+    'baby bears': ['Cubs', 'Chicago Cubs'],
     '"___ the purpose" (beats)': ['Defeats', 'Beats'],
     'commander-in-Chief': ['President'],
     'year three years after WWII': ['1948'],

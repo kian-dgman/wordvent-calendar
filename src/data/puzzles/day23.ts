@@ -1,0 +1,108 @@
+import { StrandsPuzzle } from '../../types/puzzles';
+
+export const day23Puzzle: StrandsPuzzle = {
+  id: 'day-23-strands',
+  themeClue: 'Masarap! Filipino Feast',
+  grid: [
+    ['A', 'D', 'I', 'G', 'S', 'I'],
+    ['B', 'O', 'S', 'G', 'I', 'N'],
+    ['O', 'S', 'I', 'A', 'N', 'G'],
+    ['P', 'I', 'N', 'O', 'Y', 'F'],
+    ['L', 'E', 'T', 'S', 'A', 'E'],
+    ['H', 'C', 'T', 'O', 'C', 'I'],
+    ['O', 'N', 'I', 'N', 'O', 'N'],
+    ['B', 'I', 'B', 'G', 'K', 'A'],
+  ],
+  words: [
+    {
+      word: 'PINOYFEAST',
+      isSpangram: true,
+      path: [
+        [3, 0],
+        [3, 1],
+        [3, 2],
+        [3, 3],
+        [3, 4],
+        [3, 5],
+        [4, 5],
+        [4, 4],
+        [4, 3],
+        [4, 2],
+      ],
+    },
+    {
+      word: 'ADOBO',
+      isSpangram: false,
+      path: [
+        [0, 0],
+        [0, 1],
+        [1, 1],
+        [1, 0],
+        [2, 0],
+      ],
+    },
+    {
+      word: 'SISIG',
+      isSpangram: false,
+      path: [
+        [2, 1],
+        [2, 2],
+        [1, 2],
+        [0, 2],
+        [0, 3],
+      ],
+    },
+    {
+      word: 'SINIGANG',
+      isSpangram: false,
+      path: [
+        [0, 4],
+        [0, 5],
+        [1, 5],
+        [1, 4],
+        [1, 3],
+        [2, 3],
+        [2, 4],
+        [2, 5],
+      ],
+    },
+    {
+      word: 'LECHON',
+      isSpangram: false,
+      path: [
+        [4, 0],
+        [4, 1],
+        [5, 1],
+        [5, 0],
+        [6, 0],
+        [6, 1],
+      ],
+    },
+    {
+      word: 'TOCINO',
+      isSpangram: false,
+      path: [
+        [5, 2],
+        [5, 3],
+        [5, 4],
+        [5, 5],
+        [6, 5],
+        [6, 4],
+      ],
+    },
+    {
+      word: 'BIBINGKA',
+      isSpangram: false,
+      path: [
+        [7, 0],
+        [7, 1],
+        [7, 2],
+        [6, 2],
+        [6, 3],
+        [7, 3],
+        [7, 4],
+        [7, 5],
+      ],
+    },
+  ],
+};

@@ -32,7 +32,7 @@ import { isValidWord } from '../src/data/dictionary';
 import { evaluateWordleGuess } from '../src/utils/wordleEvaluation';
 
 test('Days 15..21 are implemented and match schedule puzzleIds and gameTypes', () => {
-  assert.equal(IMPLEMENTED_MAX_DAY, 21);
+  assert.equal(IMPLEMENTED_MAX_DAY >= 21, true);
   for (let day = 15; day <= 21; day++) {
     assert.equal(isDayImplemented(day), true);
     const cfg = CALENDAR_SCHEDULE.find((c) => c.day === day);
@@ -41,7 +41,6 @@ test('Days 15..21 are implemented and match schedule puzzleIds and gameTypes', (
     assert.ok(puzzle, `Missing puzzle for Day ${day}`);
     assert.equal(puzzle.id, cfg.puzzleId);
   }
-  assert.equal(isDayImplemented(22), false);
 });
 
 test('Day 15 Bruno/Olivia/Gracie Strands: 8x6=48 cells, zero overlaps, non-crossing, opposite-side spangram', () => {
@@ -136,17 +135,17 @@ test('Day 17 Avatar Bracket City: full end-to-end solvability', () => {
   const resolved: Record<string, string> = {};
   const inputs = [
     'marine',
-    'zoe saldana',
-    'greek',
+    'Zoe Saldaña',
+    'greece',
     'blue',
     'mother',
     'colonel',
-    'jake sully',
+    'sully',
     'neytiri',
     'pandora',
     'navi',
     'eywa',
-    'colonel quaritch',
+    'miles quaritch',
   ];
 
   for (const input of inputs) {
@@ -212,7 +211,7 @@ test('Day 19 UIUC Urbana-Champaign Bracket City: full end-to-end solvability', (
 
   const resolved: Record<string, string> = {};
   const inputs = [
-    'illinois',
+    'il',
     'clock',
     'tower',
     'campus',
@@ -222,7 +221,7 @@ test('Day 19 UIUC Urbana-Champaign Bracket City: full end-to-end solvability', (
     'chimes',
     'altgeld hall',
     'main quad',
-    'alma mater',
+    'alma',
     'urbana',
   ];
 
