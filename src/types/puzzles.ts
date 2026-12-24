@@ -97,14 +97,20 @@ export interface MinuteCrypticPuzzle {
 
 // 8. RABBITHOLE (The Atlantic - trivia chain where each answer leads to the next link)
 export interface RabbitHoleStep {
-  prompt: string;
+  id?: string;
+  prompt: string; // Supports {{prev}} placeholder referencing the previous canonical answer
+  canonicalAnswer: string;
   acceptedAnswers: string[];
-  bridgeFact: string; // Connects this answer to the next prompt
+  hint: string; // Drops max points for the step from 3 to 2
+  choices: [string, string, string]; // Drops max points for the step from 2/3 to 1
+  bridgeFact?: string; // Connects this answer to the next prompt
 }
 export interface RabbitHolePuzzle {
   id: string;
+  title?: string;
   topic: string;
-  steps: RabbitHoleStep[]; // 5 to 7 linked trivia steps
+  intro?: string;
+  steps: RabbitHoleStep[]; // 7 linked trivia steps (21 max points)
 }
 
 // 9. KRILLION (7-round reverse trivia: rarer valid answers dive deeper toward 7,000m)
@@ -167,6 +173,8 @@ export interface StoredCalendarState {
   inProgress: Record<number, any>;
   unlockedBadges: string[];
   hasSeenIntro: boolean;
+  hasClaimedGrandPrize?: boolean;
+  redeemedGrandPrizes?: string[];
   soundEnabled: boolean;
   musicEnabled?: boolean;
 }

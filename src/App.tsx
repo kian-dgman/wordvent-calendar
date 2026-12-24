@@ -1,9 +1,10 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { CALENDAR_SCHEDULE } from './data/calendarSchedule';
 import { useCalendarState } from './hooks/useCalendarState';
 import { CalendarGrid } from './components/calendar/CalendarGrid';
 import { DoorModal } from './components/calendar/DoorModal';
 import { BadgeShelfModal } from './components/common/BadgeShelfModal';
+import { GrandPrizeModal } from './components/common/GrandPrizeModal';
 import { Toast } from './components/common/Toast';
 import { Snowfall } from './components/common/Snowfall';
 import { FestiveBackdrop } from './components/common/FestiveBackdrop';
@@ -22,6 +23,8 @@ export const App: React.FC = () => {
     clearInProgress,
     toggleSound,
     toggleMusic,
+    markGrandPrizeClaimed,
+    toggleGrandPrizeCoupon,
     resetAllState,
   } = useCalendarState();
 
@@ -30,7 +33,25 @@ export const App: React.FC = () => {
 
   const [activeDay, setActiveDay] = useState<number | null>(null);
   const [showBadgeShelf, setShowBadgeShelf] = useState<boolean>(false);
+  const [showGrandPrize, setShowGrandPrize] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const allGiftsCollected = useMemo(
+    () => CALENDAR_SCHEDULE.every((d) => Boolean(state.completedDays[d.day])),
+    [state.completedDays]
+  );
+
+  // Automatically present the Grand Prize pop-up once all 24 gifts are collected and the user returns to the grid
+  useEffect(() => {
+    if (allGiftsCollected && !state.hasClaimedGrandPrize && activeDay === null) {
+      setShowGrandPrize(true);
+    }
+  }, [allGiftsCollected, state.hasClaimedGrandPrize, activeDay]);
+
+  const handleCloseGrandPrize = useCallback(() => {
+    setShowGrandPrize(false);
+    markGrandPrizeClaimed();
+  }, [markGrandPrizeClaimed]);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -56,6 +77,8 @@ export const App: React.FC = () => {
         isUnlocked={isUnlocked}
         onOpenDoor={(day) => setActiveDay(day)}
         onOpenBadges={() => setShowBadgeShelf(true)}
+        onOpenGrandPrize={() => setShowGrandPrize(true)}
+        allGiftsCollected={allGiftsCollected}
         onToggleSound={toggleSound}
         onToggleMusic={toggleMusic}
         onReset={resetAllState}
@@ -86,6 +109,19 @@ export const App: React.FC = () => {
         onClose={() => setShowBadgeShelf(false)}
         schedule={CALENDAR_SCHEDULE}
         unlockedBadgeIds={state.unlockedBadges}
+        allGiftsCollected={allGiftsCollected}
+        onOpenGrandPrize={() => {
+          setShowBadgeShelf(false);
+          setShowGrandPrize(true);
+        }}
+      />
+
+      {/* Grand Prize Pop-up when all 24 gifts are collected */}
+      <GrandPrizeModal
+        isOpen={showGrandPrize}
+        onClose={handleCloseGrandPrize}
+        redeemedIds={state.redeemedGrandPrizes ?? []}
+        onToggleCoupon={toggleGrandPrizeCoupon}
       />
 
       {/* Notification Toast */}

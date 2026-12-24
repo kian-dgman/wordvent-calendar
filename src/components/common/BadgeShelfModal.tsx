@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Award, Lock } from 'lucide-react';
+import { X, Award, Lock, Gift } from 'lucide-react';
 import { CalendarDayConfig } from '../../types/puzzles';
 
 interface BadgeShelfModalProps {
@@ -8,6 +8,8 @@ interface BadgeShelfModalProps {
   onClose: () => void;
   schedule: CalendarDayConfig[];
   unlockedBadgeIds: string[];
+  allGiftsCollected?: boolean;
+  onOpenGrandPrize?: () => void;
 }
 
 export const BadgeShelfModal: React.FC<BadgeShelfModalProps> = ({
@@ -15,6 +17,8 @@ export const BadgeShelfModal: React.FC<BadgeShelfModalProps> = ({
   onClose,
   schedule,
   unlockedBadgeIds,
+  allGiftsCollected = false,
+  onOpenGrandPrize,
 }) => {
   if (!isOpen) return null;
 
@@ -81,12 +85,24 @@ export const BadgeShelfModal: React.FC<BadgeShelfModalProps> = ({
             })}
           </div>
 
-          <button
-            onClick={onClose}
-            className="mt-4 w-full py-3 bg-cream-200 hover:bg-cream-300 border border-cream-300 text-cocoa-dark rounded-xl font-display font-semibold text-sm transition-colors"
-          >
-            Close Shelf
-          </button>
+          <div className="mt-4 flex flex-col gap-2">
+            {allGiftsCollected && onOpenGrandPrize && (
+              <button
+                type="button"
+                onClick={onOpenGrandPrize}
+                className="w-full py-3 bg-frosting-pink hover:bg-frosting-rose text-white rounded-xl font-display font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <Gift className="w-4 h-4" />
+                <span>View Grand Prize Coupons</span>
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="w-full py-3 bg-cream-200 hover:bg-cream-300 border border-cream-300 text-cocoa-dark rounded-xl font-display font-semibold text-sm transition-colors"
+            >
+              Close Shelf
+            </button>
+          </div>
         </motion.div>
       </div>
     </AnimatePresence>

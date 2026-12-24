@@ -10,6 +10,8 @@ const DEFAULT_STATE: StoredCalendarState = {
   inProgress: {},
   unlockedBadges: [],
   hasSeenIntro: false,
+  hasClaimedGrandPrize: false,
+  redeemedGrandPrizes: [],
   soundEnabled: true,
   musicEnabled: true,
 };
@@ -150,6 +152,20 @@ export function useCalendarState() {
     setState((prev) => ({ ...prev, hasSeenIntro: seen }));
   }, []);
 
+  const markGrandPrizeClaimed = useCallback(() => {
+    setState((prev) => ({ ...prev, hasClaimedGrandPrize: true }));
+  }, []);
+
+  const toggleGrandPrizeCoupon = useCallback((couponId: string) => {
+    setState((prev) => {
+      const current = prev.redeemedGrandPrizes ?? [];
+      const next = current.includes(couponId)
+        ? current.filter((id) => id !== couponId)
+        : [...current, couponId];
+      return { ...prev, redeemedGrandPrizes: next };
+    });
+  }, []);
+
   const resetAllState = useCallback(() => {
     if (window.confirm('Reset all advent calendar progress and unlocked treats?')) {
       setState(DEFAULT_STATE);
@@ -170,6 +186,8 @@ export function useCalendarState() {
     toggleSound,
     toggleMusic,
     setHasSeenIntro,
+    markGrandPrizeClaimed,
+    toggleGrandPrizeCoupon,
     resetAllState,
   };
 }

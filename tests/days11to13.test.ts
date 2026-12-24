@@ -17,7 +17,7 @@ test('Days 11, 12, and 13 are implemented with TSITP (Noillirk), Winter (Spellin
   assert.equal(isDayImplemented(12), true);
   assert.equal(isDayImplemented(13), true);
   assert.equal(isDayImplemented(14), true);
-  assert.equal(isDayImplemented(24), false);
+  assert.equal(isDayImplemented(25), false);
 
   assert.equal(CALENDAR_SCHEDULE.find((d) => d.day === 11)?.gameType, 'noillirk');
   assert.equal(CALENDAR_SCHEDULE.find((d) => d.day === 12)?.gameType, 'spelling-bee');

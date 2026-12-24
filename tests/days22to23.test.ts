@@ -15,10 +15,9 @@ import {
 } from '../src/utils/strandsEngine';
 
 test('Days 22 and 23 are implemented and match schedule puzzleIds and gameTypes', () => {
-  assert.equal(IMPLEMENTED_MAX_DAY, 23);
+  assert.equal(IMPLEMENTED_MAX_DAY >= 23, true);
   assert.equal(isDayImplemented(22), true);
   assert.equal(isDayImplemented(23), true);
-  assert.equal(isDayImplemented(24), false);
 
   const d22 = CALENDAR_SCHEDULE.find((c) => c.day === 22);
   const d23 = CALENDAR_SCHEDULE.find((c) => c.day === 23);

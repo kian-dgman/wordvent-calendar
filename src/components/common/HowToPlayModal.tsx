@@ -96,9 +96,10 @@ const INSTRUCTIONS: Record<GameType, { title: string; bullets: string[] }> = {
   rabbithole: {
     title: 'How to Play Rabbithole',
     bullets: [
-      'Climb down a chain of 5 to 7 connected trivia clues!',
-      'Each answer forms a bridge fact directly leading to the next mystery.',
-      'Follow the breadcrumbs to reach the final discovery.',
+      'Follow a connected chain of 7 trivia questions — each answer feeds directly into the next!',
+      'Type your answer unassisted for 3 points (21 points total for a perfect run).',
+      'Stuck? Reveal a one-line Hint (drops step value to 2 pts) or switch to 3-option Multiple Choice (1 pt).',
+      'Read the bridge fact after each link to see how the internet trail connects!',
     ],
   },
 };

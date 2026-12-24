@@ -211,11 +211,11 @@ export const CALENDAR_SCHEDULE: CalendarDayConfig[] = [
   },
   {
     day: 24,
-    title: 'Christmas Eve Escape Room Finale',
-    gameType: 'bracket-city',
-    puzzleId: 'day-24-bracket-city',
-    cuteBadgeEmoji: '🎁',
-    cuteBadgeName: 'Grand Christmas Star',
-    rewardNote: 'Merry Christmas! You and the dinos solved every secret in the 24-day advent calendar!',
+    title: 'For You Page Finale',
+    gameType: 'rabbithole',
+    puzzleId: 'day-24-rabbithole',
+    cuteBadgeEmoji: '🎵',
+    cuteBadgeName: 'Grand FYP Star',
+    rewardNote: 'Merry Christmas! From Charli D’Amelio and Renegade to Girl Dinner and Very Demure, you scrolled all the way to the bottom of the Day 24 TikTok Rabbithole!',
   },
 ];

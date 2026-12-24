@@ -10,6 +10,7 @@ import { NoillirkGame } from '../games/NoillirkGame';
 import { SpellingBeeGame } from '../games/SpellingBeeGame';
 import { StrandsGame } from '../games/StrandsGame';
 import { KrillionGame } from '../games/KrillionGame';
+import { RabbitholeGame } from '../games/RabbitholeGame';
 import { HowToPlayModal } from '../common/HowToPlayModal';
 import { RewardModal } from '../common/RewardModal';
 
@@ -166,6 +167,18 @@ export const DoorModal: React.FC<DoorModalProps> = ({
         return (
           <KrillionGame
             key={`krillion-${dayConfig.day}-${gameKey}`}
+            puzzle={puzzleData}
+            onComplete={handleGameComplete}
+            savedState={savedState}
+            onSaveState={handleSaveState}
+            showToast={showToast}
+            soundEnabled={calendarState.soundEnabled}
+          />
+        );
+      case 'rabbithole':
+        return (
+          <RabbitholeGame
+            key={`rabbithole-${dayConfig.day}-${gameKey}`}
             puzzle={puzzleData}
             onComplete={handleGameComplete}
             savedState={savedState}

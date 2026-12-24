@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Volume2, VolumeX, Music, Sparkles, RefreshCw } from 'lucide-react';
+import { Award, Volume2, VolumeX, Music, Sparkles, RefreshCw, Gift } from 'lucide-react';
 import { CalendarDayConfig, StoredCalendarState } from '../../types/puzzles';
 import { DoorCard } from './DoorCard';
 import { UnlockCountdown } from './UnlockCountdown';
@@ -12,6 +12,8 @@ interface CalendarGridProps {
   isUnlocked: (day: number) => boolean;
   onOpenDoor: (day: number) => void;
   onOpenBadges: () => void;
+  onOpenGrandPrize?: () => void;
+  allGiftsCollected?: boolean;
   onToggleSound: () => void;
   onToggleMusic: () => void;
   onReset: () => void;
@@ -28,6 +30,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   isUnlocked,
   onOpenDoor,
   onOpenBadges,
+  onOpenGrandPrize,
+  allGiftsCollected = false,
   onToggleSound,
   onToggleMusic,
   onReset,
@@ -156,6 +160,30 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           />
         </div>
       </div>
+
+      {/* Grand Prize Voucher Banner once all 24 gifts are collected */}
+      {allGiftsCollected && onOpenGrandPrize && (
+        <button
+          type="button"
+          onClick={onOpenGrandPrize}
+          className="w-full mb-3.5 p-3 rounded-2xl bg-gradient-to-r from-rose-100 via-amber-100 to-rose-100 border-2 border-frosting-pink shadow-cute flex items-center justify-between text-left hover:scale-[1.01] transition-transform"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-white border border-rose-200 flex items-center justify-center text-frosting-rose shrink-0">
+              <Gift className="w-5 h-5" />
+            </span>
+            <div>
+              <span className="font-display font-bold text-xs sm:text-sm text-cocoa-dark block">
+                All 24 Gifts Collected! Grand Prize Unlocked
+              </span>
+              <span className="text-[11px] text-frosting-rose font-semibold">
+                Tap to open your 4 cozy coupons 💖
+              </span>
+            </div>
+          </div>
+          <Sparkles className="w-4 h-4 text-honey-amber shrink-0 animate-pulse" />
+        </button>
+      )}
 
       {/* 24-Door Grid (Locked doors hide game type!) */}
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full pb-8">
